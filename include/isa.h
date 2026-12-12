@@ -98,6 +98,11 @@ char *ppu_isa_format_verified_store(uint64_t word);
 bool ppu_isa_decode_st_meta(uint64_t word, uint64_t *address, uint64_t *reg);
 /* Decode the exact L2+14 packet-store word. */
 bool ppu_isa_decode_st_pkt16(uint64_t word, uint64_t *reg);
+/*
+ * Write a readable explanation of WORD (using layouts published by cnjn/zx279133_npu, not
+ * verified on hardware here) into OUT.  Returns false when no explanation is known.
+ */
+bool ppu_isa_explain(uint64_t word, uint64_t pc, char *out, size_t out_size);
 
 /* Encode an unconditional jump using its current PC. */
 uint64_t ppu_enc_jmp(uint64_t target, uint64_t current);

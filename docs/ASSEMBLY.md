@@ -71,11 +71,24 @@ ppu as [--origin ORIGIN] [--abi ABI] \
     [--allow-backward] [--no-control-flow-check] \
     [--out-prefix OUT_PREFIX] [--format {listing,json,bin}] source
 
-ppu dis [--container] [--origin ORIGIN] \
+ppu dis [--container] [--explain] [--origin ORIGIN] \
     [--start START] [--count COUNT] [--abi ABI] \
     [--out-prefix OUT_PREFIX] [--format {asm,listing,json,bin}] binary
 ```
 
 输出格式包括 `listing`（PC、指令字与源码清单）、`json`（`{pc: word}`，可直接给 `ppu lab load` 或 `ppu sim` 使用）、`bin`（每字 8 字节大端）以及反汇编专用的 `asm`。
+
+### 反汇编参考解读（`--explain`）
+
+`ppu dis ... --format asm --explain`（仅在 `--format asm` 时可用）会在汇编器尚写不出助记符的行（`.word`）、部分支持的指令以及 `call` 行末尾追加 `ref: ...` 注释，给出指令解读，例如：
+
+```asm
+.word 0x0018000360000003 ; raw_op00 (encoding-only) | ref: lkup.stat s0, #27
+call 4378, cond=0x3180 ; ref: [r11.12] call 4378
+```
+
+上例 `call` 注释表示条件读取 `r11` 的第 12 位。
+
+解读按 [cnjn/zx279133_npu](https://github.com/cnjn/zx279133_npu) 公开的指令格式实现（条件执行前缀、16 种比较、查表引擎、逻辑/移位、按字节搬运等）。这些格式未在本项目板子上验证，只用于阅读反汇编，汇编器和 `ppuc` 不会生成这些写法。在社区微码的原厂主程序（PC `0`–`5271`）中，共有 1438 条只能写成 `.word` 的指令，其中 1335 条有参考解读，完全没有解读的剩余 103 条（约 2%）。
 
 示例见 `examples/asm/`；上游 `zfp-esp`（原 D-10）、`zfp-acl`、`zfp-sqm` 等程序的逐位重建夹具位于 `tests/fixtures/upstream/`。

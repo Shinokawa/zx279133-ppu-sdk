@@ -5,7 +5,7 @@ CFLAGS ?= -O2 -g
 CFLAGS += -std=c11 -Wall -Wextra -Werror
 LDFLAGS ?=
 LDLIBS ?=
-SOURCES = src/main.c src/util.c src/json.c src/isa.c src/isa_format.c src/assembler.c src/asm_parse.c src/asm_encode.c src/cc.c src/cc_common.c src/cc_lexer.c src/cc_parser.c src/cc_semantic.c src/cc_codegen.c src/liveness.c src/pack.c src/trace.c src/trace_view.c src/sim.c src/test.c src/sdk_parse.c src/sdk_batch.c src/sdk.c src/sdk_output.c src/sdk_ops.c src/sdk_cli.c src/conformance.c src/board.c src/board_serial.c src/board_tftp.c
+SOURCES = src/main.c src/util.c src/json.c src/isa.c src/isa_explain.c src/isa_format.c src/assembler.c src/asm_parse.c src/asm_encode.c src/cc.c src/cc_common.c src/cc_lexer.c src/cc_parser.c src/cc_semantic.c src/cc_codegen.c src/liveness.c src/pack.c src/trace.c src/trace_view.c src/sim.c src/test.c src/sdk_parse.c src/sdk_batch.c src/sdk.c src/sdk_output.c src/sdk_ops.c src/sdk_cli.c src/conformance.c src/board.c src/board_serial.c src/board_tftp.c
 OBJS = $(SOURCES:.c=.o)
 DATA = conformance-cases.json lab-abi2.json context-map.json hook-registers.json hook-registers-empirical.json hw-semantics.json metadata-map.json annotations.json
 

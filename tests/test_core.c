@@ -64,6 +64,24 @@ static void test_isa(void)
 	CHECK(reg == 30);
 }
 
+/* Reference explanations, cross-checked against upstream driver annotations. */
+static void test_explain(void)
+{
+	char text[256];
+
+	CHECK(ppu_isa_explain(UINT64_C(0x0018000360000003), 0, text, sizeof(text)));
+	CHECK(!strcmp(text, "lkup.stat s0, #27"));
+	CHECK(ppu_isa_explain(UINT64_C(0x0548001800000523), 0, text, sizeof(text)));
+	CHECK(!strcmp(text, "xmov idx[128..131], r3"));
+	/* upstream: "b.lt r20[23:16], 52 -> 4286 (headroom drop)" */
+	CHECK(ppu_isa_explain(UINT64_C(0x029884a4000fda87), 0, text, sizeof(text)));
+	CHECK(!strcmp(text, "b.lt r20[23:16], 0x34, 4286"));
+	/* upstream: "SPR[6][23:16] = SPR[18][15:8] + SPR[20][23:16]" */
+	CHECK(ppu_isa_explain(UINT64_C(0x0601a092148000e7), 0, text, sizeof(text)));
+	CHECK(!strcmp(text, "add r6[23:16], r18[15:8], r20[23:16]"));
+	CHECK(!ppu_isa_explain(UINT64_C(0x068140281f400007), 0, text, sizeof(text)));
+}
+
 static void test_assembler(void)
 {
 	const char *source = ".org 100\n.extern_target 200\nld_pkt r3, PKT[0x2800]\nnop\n"
@@ -198,6 +216,7 @@ int main(void)
 {
 	test_json();
 	test_isa();
+	test_explain();
 	test_assembler();
 	test_compiler();
 	test_liveness();
@@ -207,6 +226,6 @@ int main(void)
 		fprintf(stderr, "%u unit test(s) failed\n", failures);
 		return 1;
 	}
-	puts("core unit tests: 7 groups passed");
+	puts("core unit tests: 8 groups passed");
 	return 0;
 }

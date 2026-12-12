@@ -31,7 +31,7 @@
 | `st_pkt16` | `st_pkt16 L2+14 <- rN` | `subop 0x1c9`，将 `rN[15:0]` 写入以太网头偏移 14（802.1Q 标签的 TCI）。其他偏移未支持 |
 | `breg_branch` | `breg_branch YES, NO, rN[bit]` | 按寄存器指定位二选一跳转 |
 | `branch_bit` | `branch_bit YES, NO, bit=N, want=0\|1` | 按隐含状态位（如 `is_ipv6`）跳转，部分状态位来源尚未明确 |
-| `call` / `jr` | `call T, cond=0x...` / `jr` | 调用与返回；`call` 条件位尚未解码 |
+| `call` / `jr` | `call T, cond=0x...` / `jr` | 调用与返回；`call` 条件位尚未在板子上验证（`ppu dis --format asm --explain` 可附加参考解读） |
 | `mov` | `mov rD, rS` | 整字复制 |
 | `reg_copy` | `reg_copy D[...], S[...], mode=N, subop=...` | 位域复制，`mode 8` 为零扩展 |
 | `mov_x` / `copy` | `mov_x D[...], S[...][, mode=0\|8]` / `copy ...` | `0x05` 族位域插入（`mode=0`）与提取（`mode=8`） |
@@ -54,3 +54,5 @@
 ## 编码覆盖
 
 原厂和社区两份 12,288 字微码的每一个字均可通过 `ppu dis` / `ppu as` 反汇编为文本并逐位还原；上游驱动注释中的 417 个可编码指令字以及 `zfp-esp`（原 D-10）、`zfp-acl`、`zfp-sqm` 等运行时程序均可逐位重建。单步跟踪观察到的约 250 个指令字中，约 100 条的逐字读写规则记录在 `data/hw-semantics.json`。
+
+对于暂未纳入汇编器助记符的 `.word` 指令、部分支持的指令和 `call` 指令，`ppu dis --format asm --explain` 按 [cnjn/zx279133_npu](https://github.com/cnjn/zx279133_npu) 公开的指令格式（条件执行前缀、16 种比较、查表引擎、逻辑/移位、按字节搬运等）附加 `ref: ...` 注释以便阅读；这些格式未在本项目板子上验证，汇编器和 `ppuc` 不会生成这些写法。社区微码原厂主程序（PC `0`–`5271`）中的 1438 条 `.word` 指令里，1335 条有参考解读，完全无解读的剩余 103 条（约 2%）。

@@ -242,6 +242,73 @@ static int ppu_load_raw_words(const char *path, PpuWords *words)
 	return 0;
 }
 
+/* True for disassembly lines that hold an instruction (not a label or directive). */
+static bool is_instruction_line(const char *line, size_t length)
+{
+	while (length && (*line == ' ' || *line == '\t')) {
+		line++;
+		length--;
+	}
+	while (length && (line[length - 1] == ' ' || line[length - 1] == '\t'))
+		length--;
+	if (!length || *line == ';' || *line == '#' || line[length - 1] == ':')
+		return false;
+	return !(length >= 4 && !strncmp(line, ".org", 4)) &&
+	       !(length >= 7 && !strncmp(line, ".region", 7)) &&
+	       !(length >= 14 && !strncmp(line, ".extern_target", 14));
+}
+
+/* Lines worth a reference explanation: raw words, partial families and calls. */
+static bool wants_explanation(const char *line, size_t length)
+{
+	char copy[512];
+
+	snprintf(copy, sizeof(copy), "%.*s", (int)(length < 511 ? length : 511), line);
+	return !strncmp(copy, ".word", 5) || !strncmp(copy, "call ", 5) ||
+	       strstr(copy, "(partial)") != NULL;
+}
+
+/*
+ * Append "| ref: ..." explanations (cnjn/zx279133_npu layouts, unverified here) to the
+ * disassembly text.  Returns NULL when the text and the assembly do not line up.
+ */
+static char *explain_source(const char *source, const PpuAssembly *assembly)
+{
+	PpuBuffer out;
+	size_t item = 0;
+	const char *line = source;
+
+	ppu_buf_init(&out);
+	while (*line) {
+		const char *end = strchr(line, '\n');
+		size_t length = end ? (size_t)(end - line) : strlen(line);
+
+		ppu_buf_append(&out, line, length);
+		if (is_instruction_line(line, length)) {
+			if (item >= assembly->count) {
+				ppu_buf_free(&out);
+				return NULL;
+			}
+			const PpuInsn *insn = &assembly->items[item++];
+			char text[256];
+
+			if (wants_explanation(line, length) &&
+			    ppu_isa_explain(insn->word, insn->pc, text, sizeof(text)))
+				ppu_buf_printf(&out, "%s ref: %s",
+					       memchr(line, ';', length) ? " |" : " ;", text);
+		}
+		ppu_buf_putc(&out, '\n');
+		if (!end)
+			break;
+		line = end + 1;
+	}
+	if (item != assembly->count) {
+		ppu_buf_free(&out);
+		return NULL;
+	}
+	return ppu_buf_take(&out);
+}
+
 static int ppu_cli_disassemble(int argc, char **argv)
 {
 	const char *file_path = NULL;
@@ -249,6 +316,7 @@ static int ppu_cli_disassemble(int argc, char **argv)
 	const char *format = "asm";
 	const char *abi_path = NULL;
 	bool container = false;
+	bool explain = false;
 	uint64_t origin = 0;
 	uint64_t start = 0;
 	bool have_count = false;
@@ -259,6 +327,8 @@ static int ppu_cli_disassemble(int argc, char **argv)
 
 		if (!strcmp(option, "--container")) {
 			container = true;
+		} else if (!strcmp(option, "--explain")) {
+			explain = true;
 		} else if (!strcmp(option, "--origin")) {
 			if (++index >= argc)
 				return ppu_cli_error("--origin requires a value");
@@ -349,6 +419,19 @@ static int ppu_cli_disassemble(int argc, char **argv)
 
 		if (status)
 			return status;
+	}
+	if (explain) {
+		char *annotated = strcmp(format, "asm") ? NULL : explain_source(source, &assembly);
+
+		if (!annotated) {
+			free(encoded);
+			free(source);
+			ppu_asm_free(&assembly);
+			ppu_words_free(&words);
+			return ppu_cli_error("--explain needs --format asm");
+		}
+		free(source);
+		source = annotated;
 	}
 	int status = ppu_print_assembly(format, &assembly, encoded, source);
 

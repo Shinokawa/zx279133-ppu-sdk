@@ -12,14 +12,14 @@ sh tools/fetch_firmware.sh          # 下载到 firmware/community-mcode_intel.b
 make test
 ./ppu as examples/asm/pcp_mark.asm
 ./ppu cc examples/ppuc/proto_trap.c --emit-asm
-./ppu dis --container firmware/community-mcode_intel.bin --start 930 --count 8 --format asm
+./ppu dis --container firmware/community-mcode_intel.bin --start 930 --count 8 --format asm --explain
 ./ppu sim examples/ppuc/port_drop.c --hook 935 \
     --packet 45000000000000004011000000000000000000000000a1740000000000000000
 ./ppu test tests/programs/*.test
 ./ppu trace-view tests/fixtures/traces/trace-561-64.txt
 ```
 
-未下载社区微码时，`make test` 中依赖微码文件的整份微码往返与活跃性比对会自动跳过。
+`ppu dis` 加上 `--explain`（仅 `--format asm` 可用）会在 `.word`、部分支持的指令和 `call` 行后附带 `ref: ...` 参考解读注释（见 [ASSEMBLY.md](ASSEMBLY.md)）。未下载社区微码时，`make test` 中依赖微码文件的整份微码往返与活跃性比对会自动跳过。
 
 安装到系统目录：
 
