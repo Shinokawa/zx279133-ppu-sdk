@@ -1,0 +1,1269 @@
+{
+  "allocatable_register_count": 32,
+  "analyzed_words": 5272,
+  "empirical_source": "hook-registers-empirical.json",
+  "firmware": "community-mcode_intel.bin",
+  "firmware_crc32": "0xef1d7647",
+  "firmware_sha256": "056da8ecb66d8aa13248eb974a87b81ad97d96507fc5c526edbe2b98cc992b40",
+  "hooks": {
+    "10": {
+      "barrier_examples": [
+        {
+          "pc": 14,
+          "reason": "confirmed mov_x has no explicit liveness model"
+        },
+        {
+          "pc": 22,
+          "reason": "confirmed copy has no explicit liveness model"
+        },
+        {
+          "pc": 26,
+          "reason": "alu_reg is partial, not confirmed"
+        },
+        {
+          "pc": 27,
+          "reason": "alu_reg is partial, not confirmed"
+        },
+        {
+          "pc": 28,
+          "reason": "raw_op02 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 33,
+          "reason": "raw_op01 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 34,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 38,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 39,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 40,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 44,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 48,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 50,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 51,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 52,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 54,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 59,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 60,
+          "reason": "confirmed copy has no explicit liveness model"
+        },
+        {
+          "pc": 61,
+          "reason": "raw_op02 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 63,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 64,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 65,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 67,
+          "reason": "alu_reg is partial, not confirmed"
+        },
+        {
+          "pc": 70,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 71,
+          "reason": "confirmed mov_x has no explicit liveness model"
+        },
+        {
+          "pc": 73,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 75,
+          "reason": "confirmed key_copy has no explicit liveness model"
+        },
+        {
+          "pc": 76,
+          "reason": "ld_key result register and low16 semantics are not modeled"
+        },
+        {
+          "pc": 77,
+          "reason": "confirmed zcam_lookup has no explicit liveness model"
+        },
+        {
+          "pc": 79,
+          "reason": "breg is partial, not confirmed"
+        },
+        {
+          "pc": 84,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 87,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        }
+      ],
+      "barrier_examples_truncated": true,
+      "confidence": "static-conservative",
+      "conservative_barriers": 1708,
+      "entry_pc": 10,
+      "external_target_examples": [],
+      "external_target_examples_truncated": false,
+      "free": [
+        4,
+        5,
+        30,
+        31
+      ],
+      "hook": "lan_ingress",
+      "hook_pc": 10,
+      "hw_observation_words_used": 162,
+      "hw_verified_words_on_paths": 162,
+      "limitations": [
+        "Only words 0..5271 of the supplied firmware sequence are analyzed.",
+        "CALL targets and fall-through are both followed; callee effects are not invented.",
+        "JR is treated as the confirmed fixed return word and stops that path.",
+        "free contains only allocatable SPRs r0..r31; RES r32..r63 are never allocated.",
+        "Low confidence: at least one reachable word has unknown/partial or implicit register effects."
+      ],
+      "live_in": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "reachable_words": 3468,
+      "unknown_word_examples": [
+        {
+          "confidence": "partial",
+          "family": "alu_reg",
+          "pc": 26,
+          "word": "0x068ab0262ca01000"
+        },
+        {
+          "confidence": "partial",
+          "family": "alu_reg",
+          "pc": 27,
+          "word": "0x068aaa2645002000"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op02",
+          "pc": 28,
+          "word": "0x02aa401d6a810157"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op01",
+          "pc": 33,
+          "word": "0x0140000000000523"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 34,
+          "word": "0x0018000021800002"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 59,
+          "word": "0x0018061800000533"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op02",
+          "pc": 61,
+          "word": "0x028a3e710000c001"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 63,
+          "word": "0x0500c108000018bf"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 64,
+          "word": "0x0500c110000018df"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 65,
+          "word": "0x0500c11800001bff"
+        },
+        {
+          "confidence": "partial",
+          "family": "alu_reg",
+          "pc": 67,
+          "word": "0x0650c0180800009f"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 73,
+          "word": "0x0500c09c00005a0b"
+        },
+        {
+          "confidence": "partial",
+          "family": "breg",
+          "pc": 79,
+          "word": "0x0690227024b724a5"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 87,
+          "word": "0x000900000000011f"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 92,
+          "word": "0x0548001800000523"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 93,
+          "word": "0x0548402800000527"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 94,
+          "word": "0x00180007c0000003"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 102,
+          "word": "0x0500c09c00005a0b"
+        },
+        {
+          "confidence": "partial",
+          "family": "breg",
+          "pc": 110,
+          "word": "0x069002782f4720a5"
+        },
+        {
+          "confidence": "partial",
+          "family": "breg",
+          "pc": 111,
+          "word": "0x069002782f7720a5"
+        },
+        {
+          "confidence": "partial",
+          "family": "breg",
+          "pc": 112,
+          "word": "0x069002782e3f20a5"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op02",
+          "pc": 116,
+          "word": "0x028a009400000007"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op02",
+          "pc": 117,
+          "word": "0x028a029c0000040f"
+        },
+        {
+          "confidence": "partial",
+          "family": "alu_reg",
+          "pc": 119,
+          "word": "0x068ab24008081000"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 125,
+          "word": "0x0504902200002886"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 126,
+          "word": "0x0504902040002866"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 141,
+          "word": "0x0550d01800000522"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 146,
+          "word": "0x0018061802c40533"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op01",
+          "pc": 159,
+          "word": "0x0103c00000004d25"
+        },
+        {
+          "confidence": "partial",
+          "family": "alu_reg",
+          "pc": 171,
+          "word": "0x068140281f80000f"
+        },
+        {
+          "confidence": "partial",
+          "family": "st_meta",
+          "pc": 172,
+          "word": "0x040000f800010028"
+        },
+        {
+          "confidence": "partial",
+          "family": "st_meta",
+          "pc": 173,
+          "word": "0x0400002800010149"
+        }
+      ],
+      "unknown_word_examples_truncated": true,
+      "unknown_words_on_paths": 986,
+      "unresolved_returns": 56
+    },
+    "561": {
+      "barrier_examples": [
+        {
+          "pc": 44,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 48,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 50,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 51,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 52,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 54,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 59,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 60,
+          "reason": "confirmed copy has no explicit liveness model"
+        },
+        {
+          "pc": 61,
+          "reason": "raw_op02 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 63,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 64,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 65,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 67,
+          "reason": "alu_reg is partial, not confirmed"
+        },
+        {
+          "pc": 70,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 71,
+          "reason": "confirmed mov_x has no explicit liveness model"
+        },
+        {
+          "pc": 73,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 75,
+          "reason": "confirmed key_copy has no explicit liveness model"
+        },
+        {
+          "pc": 76,
+          "reason": "ld_key result register and low16 semantics are not modeled"
+        },
+        {
+          "pc": 77,
+          "reason": "confirmed zcam_lookup has no explicit liveness model"
+        },
+        {
+          "pc": 79,
+          "reason": "breg is partial, not confirmed"
+        },
+        {
+          "pc": 84,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 87,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 91,
+          "reason": "confirmed alu_imm has no explicit liveness model"
+        },
+        {
+          "pc": 92,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 93,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 94,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 95,
+          "reason": "CBR imm_hi is a raw, unverified field"
+        },
+        {
+          "pc": 99,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 102,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 104,
+          "reason": "confirmed key_copy has no explicit liveness model"
+        },
+        {
+          "pc": 105,
+          "reason": "ld_key result register and low16 semantics are not modeled"
+        },
+        {
+          "pc": 106,
+          "reason": "confirmed zcam_lookup has no explicit liveness model"
+        }
+      ],
+      "barrier_examples_truncated": true,
+      "confidence": "static-conservative",
+      "conservative_barriers": 1629,
+      "entry_pc": 561,
+      "external_target_examples": [],
+      "external_target_examples_truncated": false,
+      "free": [
+        4,
+        5,
+        30,
+        31
+      ],
+      "hook": "lan_egress",
+      "hook_pc": 561,
+      "hw_observation_words_used": 162,
+      "hw_verified_words_on_paths": 162,
+      "limitations": [
+        "Only words 0..5271 of the supplied firmware sequence are analyzed.",
+        "CALL targets and fall-through are both followed; callee effects are not invented.",
+        "JR is treated as the confirmed fixed return word and stops that path.",
+        "free contains only allocatable SPRs r0..r31; RES r32..r63 are never allocated.",
+        "Low confidence: at least one reachable word has unknown/partial or implicit register effects."
+      ],
+      "live_in": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "reachable_words": 3334,
+      "unknown_word_examples": [
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 59,
+          "word": "0x0018061800000533"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op02",
+          "pc": 61,
+          "word": "0x028a3e710000c001"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 63,
+          "word": "0x0500c108000018bf"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 64,
+          "word": "0x0500c110000018df"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 65,
+          "word": "0x0500c11800001bff"
+        },
+        {
+          "confidence": "partial",
+          "family": "alu_reg",
+          "pc": 67,
+          "word": "0x0650c0180800009f"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 73,
+          "word": "0x0500c09c00005a0b"
+        },
+        {
+          "confidence": "partial",
+          "family": "breg",
+          "pc": 79,
+          "word": "0x0690227024b724a5"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 87,
+          "word": "0x000900000000011f"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 92,
+          "word": "0x0548001800000523"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 93,
+          "word": "0x0548402800000527"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 94,
+          "word": "0x00180007c0000003"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 102,
+          "word": "0x0500c09c00005a0b"
+        },
+        {
+          "confidence": "partial",
+          "family": "breg",
+          "pc": 110,
+          "word": "0x069002782f4720a5"
+        },
+        {
+          "confidence": "partial",
+          "family": "breg",
+          "pc": 111,
+          "word": "0x069002782f7720a5"
+        },
+        {
+          "confidence": "partial",
+          "family": "breg",
+          "pc": 112,
+          "word": "0x069002782e3f20a5"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op02",
+          "pc": 116,
+          "word": "0x028a009400000007"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op02",
+          "pc": 117,
+          "word": "0x028a029c0000040f"
+        },
+        {
+          "confidence": "partial",
+          "family": "alu_reg",
+          "pc": 119,
+          "word": "0x068ab24008081000"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 125,
+          "word": "0x0504902200002886"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 126,
+          "word": "0x0504902040002866"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 141,
+          "word": "0x0550d01800000522"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 146,
+          "word": "0x0018061802c40533"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op01",
+          "pc": 159,
+          "word": "0x0103c00000004d25"
+        },
+        {
+          "confidence": "partial",
+          "family": "alu_reg",
+          "pc": 171,
+          "word": "0x068140281f80000f"
+        },
+        {
+          "confidence": "partial",
+          "family": "st_meta",
+          "pc": 172,
+          "word": "0x040000f800010028"
+        },
+        {
+          "confidence": "partial",
+          "family": "st_meta",
+          "pc": 173,
+          "word": "0x0400002800010149"
+        },
+        {
+          "confidence": "partial",
+          "family": "st_meta",
+          "pc": 179,
+          "word": "0x0400001800010009"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 183,
+          "word": "0x001806f800200533"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op01",
+          "pc": 185,
+          "word": "0x0101c0000c00a8a9"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op01",
+          "pc": 186,
+          "word": "0x0101c0002000a8c9"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op02",
+          "pc": 190,
+          "word": "0x028a40cc0000000f"
+        }
+      ],
+      "unknown_word_examples_truncated": true,
+      "unknown_words_on_paths": 941,
+      "unresolved_returns": 53
+    },
+    "935": {
+      "barrier_examples": [
+        {
+          "pc": 935,
+          "reason": "verified ST_META form (HW F11)"
+        },
+        {
+          "pc": 936,
+          "reason": "CALL condition bits and callee register effects are not modeled"
+        },
+        {
+          "pc": 937,
+          "reason": "commit_eop ends the packet (HW F16)"
+        },
+        {
+          "pc": 4378,
+          "reason": "raw_op01 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4379,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4385,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4386,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4387,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4389,
+          "reason": "confirmed alu_imm has no explicit liveness model"
+        },
+        {
+          "pc": 4390,
+          "reason": "alu_reg is partial, not confirmed"
+        },
+        {
+          "pc": 4391,
+          "reason": "raw_op02 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4393,
+          "reason": "confirmed key_copy has no explicit liveness model"
+        },
+        {
+          "pc": 4395,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4396,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4397,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4398,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4399,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4400,
+          "reason": "confirmed alu_imm has no explicit liveness model"
+        },
+        {
+          "pc": 4402,
+          "reason": "confirmed key_copy has no explicit liveness model"
+        },
+        {
+          "pc": 4404,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4405,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4406,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4407,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4408,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4409,
+          "reason": "confirmed alu_imm has no explicit liveness model"
+        },
+        {
+          "pc": 4411,
+          "reason": "confirmed key_copy has no explicit liveness model"
+        },
+        {
+          "pc": 4413,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4414,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4415,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4416,
+          "reason": "raw_op05 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4417,
+          "reason": "raw_op00 is encoding-only, not confirmed"
+        },
+        {
+          "pc": 4418,
+          "reason": "confirmed alu_imm has no explicit liveness model"
+        }
+      ],
+      "barrier_examples_truncated": true,
+      "confidence": "low",
+      "conservative_barriers": 131,
+      "empirical": {
+        "basis": "Static liveness stops at PC 936 'call 4378, cond=0x3180' (the callee contains words with unknown effects). On the routed hardware fast path that call was never taken in any traced packet; PC 937 commit_eop releases the ME and registers do not carry over to the next packet. Programs writing r28..r31 at this hook rewrote thousands of frames without side effects.",
+        "confidence": "empirical",
+        "free": [
+          28,
+          29,
+          30,
+          31
+        ],
+        "risk": "If the PC 936 call is taken (condition not decoded), the callee may read these registers."
+      },
+      "entry_pc": 935,
+      "external_target_examples": [],
+      "external_target_examples_truncated": false,
+      "free": [],
+      "hook": "routed_fastpath",
+      "hook_pc": 935,
+      "hw_observation_words_used": 2,
+      "hw_verified_words_on_paths": 2,
+      "limitations": [
+        "Only words 0..5271 of the supplied firmware sequence are analyzed.",
+        "CALL targets and fall-through are both followed; callee effects are not invented.",
+        "JR is treated as the confirmed fixed return word and stops that path.",
+        "free contains only allocatable SPRs r0..r31; RES r32..r63 are never allocated.",
+        "Low confidence: at least one reachable word has unknown/partial or implicit register effects."
+      ],
+      "live_in": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "reachable_words": 168,
+      "unknown_word_examples": [
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op01",
+          "pc": 4378,
+          "word": "0x0140000000000523"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 4379,
+          "word": "0x0018000021800002"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4385,
+          "word": "0x0548402800000527"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4386,
+          "word": "0x0548001800000523"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 4387,
+          "word": "0x00180004c0000003"
+        },
+        {
+          "confidence": "partial",
+          "family": "alu_reg",
+          "pc": 4390,
+          "word": "0x06988d08030473ff"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op02",
+          "pc": 4391,
+          "word": "0x0248c0c0000103ff"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4395,
+          "word": "0x0550302800000527"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4396,
+          "word": "0x0550b0f000000523"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4397,
+          "word": "0x0550f0fe00000520"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4398,
+          "word": "0x055100f800000522"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 4399,
+          "word": "0x00180005e0000005"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4404,
+          "word": "0x0550302800000527"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4405,
+          "word": "0x0550b0f000000523"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4406,
+          "word": "0x0550f0fe00000520"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4407,
+          "word": "0x055100f800000522"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 4408,
+          "word": "0x00180005e0000005"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4413,
+          "word": "0x0550302800000527"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4414,
+          "word": "0x0550b0f000000523"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4415,
+          "word": "0x0550f0fe00000520"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4416,
+          "word": "0x055100f800000522"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 4417,
+          "word": "0x00180005e0000005"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4421,
+          "word": "0x0550300800000527"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4422,
+          "word": "0x0550b01000000523"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4423,
+          "word": "0x0550f01e00000520"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4424,
+          "word": "0x0551001800000522"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 4425,
+          "word": "0x00180005e0000005"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4429,
+          "word": "0x0550302800000527"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4430,
+          "word": "0x0550b03000000523"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4431,
+          "word": "0x0550f03e00000520"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op05",
+          "pc": 4432,
+          "word": "0x0551003800000522"
+        },
+        {
+          "confidence": "encoding-only",
+          "family": "raw_op00",
+          "pc": 4433,
+          "word": "0x00180005e0000005"
+        }
+      ],
+      "unknown_word_examples_truncated": true,
+      "unknown_words_on_paths": 94,
+      "unresolved_returns": 2
+    }
+  },
+  "hw_observation_words": 250,
+  "hw_observations": "data/hw-semantics.json",
+  "raw_register_count": 64,
+  "schema": 1
+}

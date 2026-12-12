@@ -1,0 +1,531 @@
+[
+  {
+    "source": "hook lan_egress;\nreturn;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nret_hook\n"
+  },
+  {
+    "source": "hook routed_fastpath;\nu8 x = pkt.l3.u8[9]; if (x == 17) trap(); else return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook routed_fastpath (PC 935)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nld_pkt r20, PKT[0x2812], subop=0x520\nnop\ncbr r20[7:0] == 0x11 -> ppuc_then_1\njmp ppuc_else_2\nppuc_then_1:\ntrap\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook routed_fastpath;\ndrop();\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook routed_fastpath (PC 935)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\n.extern_target 4286\njmp 4286\n"
+  },
+  {
+    "source": "hook lan_egress;\nu8 x = 1; if (x != 2) trap(); else return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x0\nmovi r20[15:0], 0x1\nnop\ncbr r20[7:0] == 0x2 -> ppuc_else_2\nppuc_then_1:\ntrap\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nif (meta[0x1858] & (1 << 31)) trap(); else return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nld_meta r20, META[0x1858]\nnop\nbreg_branch ppuc_then_1, ppuc_else_2, r20[31]\nppuc_then_1:\ntrap\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nu32 x = 1; set_l2_tci(x); return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x0\nmovi r20[15:0], 0x1\nnop\nst_pkt16 L2+14 <- r20\nnop\nret_hook\n"
+  },
+  {
+    "source": "hook routed_fastpath;\n\nif (pkt.l3.u8[9] & (1 << 7)) trap(); else return;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook routed_fastpath (PC 935)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nld_pkt r20, PKT[0x2812], subop=0x520\nnop\nbreg_branch ppuc_then_1, ppuc_else_2, r20[7]\nppuc_then_1:\ntrap\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook routed_fastpath;\ndrop();\n",
+    "name": "golden.c",
+    "unsafe": [
+      28
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook routed_fastpath (PC 935)\n; register pool: r28\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r28\n.org 7616\n.extern_target 4286\njmp 4286\n"
+  },
+  {
+    "source": "hook lan_egress;\nu8 x = 1; if (x < 2) return; else return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x0\nmovi r20[15:0], 0x1\nnop\ncbr r20[7:0] < 0x2 -> ppuc_then_1\nppuc_then_1:\nret_hook\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nu8 x = 1; if (x <= 2) return; else return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x0\nmovi r20[15:0], 0x1\nnop\ncbr r20[7:0] <= 0x2 -> ppuc_then_1\nppuc_then_1:\nret_hook\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nu8 x = 1; if (x > 2) return; else return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x0\nmovi r20[15:0], 0x1\nnop\ncbr r20[7:0] > 0x2 -> ppuc_then_1\nppuc_then_1:\nret_hook\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nu8 x = 1; if (x >= 2) return; else return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x0\nmovi r20[15:0], 0x1\nnop\ncbr r20[7:0] >= 0x2 -> ppuc_then_1\nppuc_then_1:\nret_hook\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nu8 x = 1; u8 y = 2; u8 z = x | y; return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 2, column 30: bitwise OR is not hardware-verified"
+  },
+  {
+    "source": "hook lan_egress;\nu32 x = 1; x = x + 1; return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 2, column 18: 32-bit arithmetic is not hardware-verified; use u8 or u16"
+  },
+  {
+    "source": "hook lan_egress;\nu16 x = 1; u16 y = 2; x = x + y; return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 2, column 29: register-register arithmetic is verified only for u8 addition"
+  },
+  {
+    "source": "hook lan_egress;\n\nu32 x = meta[0x1868];\nif (x[27:16] == 0x14b) return; else return;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nld_meta r20, META[0x1868]\nnop\ncbr r20[27:16] == 0x14b -> ppuc_then_1\njmp ppuc_else_2\nppuc_then_1:\nret_hook\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook routed_fastpath;\n\nu8 a = pkt.l3.u8[9];\nu16 b = pkt.l3.u16[2];\nu32 c = pkt.l3.u32[0];\nreturn;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20,
+      21,
+      22
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook routed_fastpath (PC 935)\n; register pool: r20, r21, r22\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20, r21, r22\n.org 7616\nld_pkt r20, PKT[0x2812], subop=0x520\nld_pkt r21, PKT[0x2804], subop=0x521\nld_pkt r22, PKT[0x2800], subop=0x523\nret_hook\n"
+  },
+  {
+    "source": "hook routed_fastpath;\nu8 a = pkt.l2.u8[6]; return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 2, column 8: pkt.l2 loads are not available at hook routed_fastpath: only L3-relative loads are verified at PC 935 (r6[23:16] = L3 start)"
+  },
+  {
+    "source": "hook routed_fastpath;\nu8 a = pkt.hdr.u8[6]; return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 2, column 8: pkt.hdr loads are not available at hook routed_fastpath: only L3-relative loads are verified at PC 935 (r6[23:16] = L3 start)"
+  },
+  {
+    "source": "hook routed_fastpath;\n\nu8 x = pkt.l3.u8[6];\nif (x == 58) {\n    if (x != 17) trap(); else return;\n} else {\n    if (x == 17) return; else return;\n}\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook routed_fastpath (PC 935)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nld_pkt r20, PKT[0x280c], subop=0x520\nnop\ncbr r20[7:0] == 0x3a -> ppuc_then_1\njmp ppuc_else_2\nppuc_then_1:\ncbr r20[7:0] == 0x11 -> ppuc_else_5\nppuc_then_4:\ntrap\nppuc_else_5:\nret_hook\nppuc_else_2:\ncbr r20[7:0] == 0x11 -> ppuc_then_7\njmp ppuc_else_8\nppuc_then_7:\nret_hook\nppuc_else_8:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\n\nu8 x = 1;\nif (x != 2) trap(); else return;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x0\nmovi r20[15:0], 0x1\nnop\ncbr r20[7:0] == 0x2 -> ppuc_else_2\nppuc_then_1:\ntrap\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook routed_fastpath;\n\nu8 proto = pkt.l3.u8[9];\nif (proto == 17) trap(); else return;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook routed_fastpath (PC 935)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nld_pkt r20, PKT[0x2812], subop=0x520\nnop\ncbr r20[7:0] == 0x11 -> ppuc_then_1\njmp ppuc_else_2\nppuc_then_1:\ntrap\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nu8 x = pkt.l3.u8[9]; if (x == 17) trap(); else return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 2, column 8: pkt.l3 loads are not available at hook lan_egress: r6 is 0 at the PC 561 entry; packet bases are set later (PC 595/642)"
+  },
+  {
+    "source": "hook lan_ingress;\nu8 x = pkt.l3.u8[9]; if (x == 17) trap(); else return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 2, column 8: pkt.l3 loads are not available at hook lan_ingress: r6 packet bases at PC 10 have not been verified"
+  },
+  {
+    "source": "hook lan_egress;\n\nu32 x = 0x12345678;\nu32 y = meta[0x1858];\nx = y;\nreturn;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20,
+      21
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20, r21\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20, r21\n.org 7616\nmovi r20[31:16], 0x1234\nmovi r20[15:0], 0x5678\nld_meta r21, META[0x1858]\nnop\nmov r20, r21\nret_hook\n"
+  },
+  {
+    "source": "hook routed_fastpath;\n\nu8 x = pkt.l3.u8[9];\nx = x + 1;\nx = x - 2;\nif (x < 64) return; else return;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook routed_fastpath (PC 935)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nld_pkt r20, PKT[0x2812], subop=0x520\nnop\nadd_imm r20[7:0], r20[7:0], 0x1\nnop\nsub_imm r20[7:0], r20[7:0], 0x2\nnop\ncbr r20[7:0] < 0x40 -> ppuc_then_1\nppuc_then_1:\nret_hook\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\n\nu32 x = 0x12345678;\nmeta[0x1810] = x;\nreturn;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x1234\nmovi r20[15:0], 0x5678\nnop\nst_meta META[0x1810] <- r20\nnop\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\n\nu32 x = 0x12345678;\nset_l2_tci(x);\nreturn;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x1234\nmovi r20[15:0], 0x5678\nnop\nst_pkt16 L2+14 <- r20\nnop\nret_hook\n"
+  },
+  {
+    "source": "hook routed_fastpath;\n\nu8 x = pkt.l3.u8[9];\nu8 y = x;\nx = x + y;\nreturn;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20,
+      21
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook routed_fastpath (PC 935)\n; register pool: r20, r21\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20, r21\n.org 7616\nld_pkt r20, PKT[0x2812], subop=0x520\nnop\nmov r21, r20\nnop\nadd_r r20[7:0], r20[7:0], r21[7:0]\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\n\nu32 x = meta[0x1858];\nu32 y = x;\nx = x & y;\nreturn;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20,
+      21
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20, r21\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20, r21\n.org 7616\nld_meta r20, META[0x1858]\nnop\nmov r21, r20\nnop\nand_r r20, r20, r21\nret_hook\n"
+  },
+  {
+    "source": "// Trap the first routed IPv4 UDP packet on the hardware fast path (PC 935),\n// where r6[23:16] holds the L3 start so pkt.l3 loads are valid.\n//   python3 ppuc.py examples/ppuc/proto_trap.c --emit-asm\n// Run with: python3 ppu_sdk.py capture <listing> --hook 935 (routed traffic), then release.\nhook routed_fastpath;\n\nu8 proto = pkt.l3.u8[9];\nif (proto == 17) {\n    trap();\n} else {\n    return;\n}\n",
+    "name": "proto_trap.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: proto_trap.c\n; hook routed_fastpath (PC 935)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nld_pkt r20, PKT[0x2812], subop=0x520\nnop\ncbr r20[7:0] == 0x11 -> ppuc_then_1\njmp ppuc_else_2\nppuc_then_1:\ntrap\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "// Nested branches on the IPv6 next-header and hop-limit bytes (routed fast path).\n// Not run on hardware: IPv6 routed traffic has not been traced at PC 935.\n//   python3 ppuc.py examples/ppuc/ipv6_split.c --emit-asm\nhook routed_fastpath;\n\nu8 next_header = pkt.l3.u8[6];\nu8 hop_limit = pkt.l3.u8[7];\nif (next_header == 58) {\n    if (hop_limit & (1 << 0)) {\n        trap();\n    } else {\n        return;\n    }\n} else {\n    if (next_header == 17) {\n        return;\n    } else {\n        return;\n    }\n}\n",
+    "name": "ipv6_split.c",
+    "unsafe": [
+      20,
+      21
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: ipv6_split.c\n; hook routed_fastpath (PC 935)\n; register pool: r20, r21\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20, r21\n.org 7616\nld_pkt r20, PKT[0x280c], subop=0x520\nld_pkt r21, PKT[0x280e], subop=0x520\ncbr r20[7:0] == 0x3a -> ppuc_then_1\njmp ppuc_else_2\nppuc_then_1:\nbreg_branch ppuc_then_4, ppuc_else_5, r21[0]\nppuc_then_4:\ntrap\nppuc_else_5:\nret_hook\nppuc_else_2:\ncbr r20[7:0] == 0x11 -> ppuc_then_7\njmp ppuc_else_8\nppuc_then_7:\nret_hook\nppuc_else_8:\nret_hook\n"
+  },
+  {
+    "source": "// Purpose: PPUC port of examples/hw/h4_pcp_mark_935.asm.\n// Expected: the same qid[15:7]==4 and VLAN[27:16]==0x14b guards, followed by\n//           the verified st_pkt16 L2+14 <- r30 store of TCI 0xa14c.\n// Command: python3 ppuc.py examples/ppuc/pcp_mark.c --emit-asm --unsafe-regs r30,r31\n// PC 935 is reached only by hardware-offloaded routed flows.  r30/r31 were used\n// by the verified assembly example; liveness.py remains authoritative.\n// If loaded on hardware, finish with: python3 ppu_sdk.py release\nhook routed_fastpath;\n\nu32 qid = meta[0x1810];\nu32 vlan = meta[0x1868];\nif (qid[15:7] == 4) {\n    if (vlan[27:16] == 0x14b) {\n        qid = 0xa14c;\n        set_l2_tci(qid);\n    }\n}\nreturn;\n",
+    "name": "pcp_mark.c",
+    "unsafe": [
+      30,
+      31
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: pcp_mark.c\n; hook routed_fastpath (PC 935)\n; register pool: r30, r31\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r30, r31\n.org 7616\nld_meta r30, META[0x1810]\nld_meta r31, META[0x1868]\ncbr r30[15:7] == 0x4 -> ppuc_then_1\njmp ppuc_else_2\nppuc_then_1:\ncbr r31[27:16] == 0x14b -> ppuc_then_4\njmp ppuc_else_5\nppuc_then_4:\nmovi r30[31:16], 0x0\nmovi r30[15:0], 0xa14c\nnop\nst_pkt16 L2+14 <- r30\nnop\njmp ppuc_end_6\nppuc_else_5:\nppuc_end_6:\njmp ppuc_end_3\nppuc_else_2:\nppuc_end_3:\nret_hook\n"
+  },
+  {
+    "source": "// Purpose: PPUC version of the PC-935 UDP destination-port drop.\n// Expected: only IPv4/IHL-20 frames with UDP destination port 41332 drop.\n// Verified: 2026-12-11 on SG350H PPU lab v6.2-next; the generated program\n//           read pkt.l3.u8[0] as 0x45 and reproduced the selective drop.\n// Command: python3 ppuc.py examples/ppuc/port_drop.c --out-prefix /tmp/port_drop --emit-asm\n// Hardware: python3 ppu_sdk.py load /tmp/port_drop.json\n//           python3 ppu_sdk.py attach 935 7616 5000\n//           sleep 8; python3 ppu_sdk.py detach || true; python3 ppu_sdk.py release\nhook routed_fastpath;\n\nif (pkt.l3.u8[0] == 0x45) {\n    u16 dport = pkt.l3.u16[22];\n    if (dport == 41332) {\n        drop();\n    } else {\n        return;\n    }\n} else {\n    return;\n}\n",
+    "name": "port_drop.c",
+    "unsafe": [
+      28
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: port_drop.c\n; hook routed_fastpath (PC 935)\n; register pool: r28\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r28\n.org 7616\n.extern_target 4286\nld_pkt r28, PKT[0x2800], subop=0x520\nnop\ncbr r28[7:0] == 0x45 -> ppuc_then_1\njmp ppuc_else_2\nppuc_then_1:\nld_pkt r28, PKT[0x282c], subop=0x521\nnop\ncbr r28[15:0] == 0xa174 -> ppuc_then_4\njmp ppuc_else_5\nppuc_then_4:\njmp 4286\nppuc_else_5:\nret_hook\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "// Purpose: PPUC arithmetic/extended-compare example for the routed fastpath.\n// Expected: IPv4 UDP protocol 17 survives +1/-1, compares <64, and traps.\n// Command: python3 ppuc.py examples/ppuc/alu_compare.c --emit-asm --unsafe-regs r20,r21\n// Hardware: python3 ppu_sdk.py load /tmp/alu_compare.json\n//           python3 ppu_sdk.py run 935 7616\n//           python3 ppu_sdk.py release\nhook routed_fastpath;\n\nu8 proto = pkt.l3.u8[9];\nu8 x = proto + 1;\nx = x - 1;\nif (x < 64) {\n    if (x == 17) trap();\n}\nreturn;\n",
+    "name": "alu_compare.c",
+    "unsafe": [
+      20,
+      21
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: alu_compare.c\n; hook routed_fastpath (PC 935)\n; register pool: r20, r21\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20, r21\n.org 7616\nld_pkt r20, PKT[0x2812], subop=0x520\nnop\nmov r21, r20\nnop\nadd_imm r21[7:0], r21[7:0], 0x1\nnop\nsub_imm r21[7:0], r21[7:0], 0x1\nnop\ncbr r21[7:0] < 0x40 -> ppuc_then_1\nppuc_then_1:\ncbr r21[7:0] == 0x11 -> ppuc_then_4\njmp ppuc_else_5\nppuc_then_4:\ntrap\nppuc_else_5:\njmp ppuc_end_3\nppuc_else_2:\nppuc_end_3:\nret_hook\n"
+  },
+  {
+    "source": "// Purpose: document the intentionally disabled packet-store feature.\n// Expected: a clear PPUC compile error before register selection:\n//   not supported until hardware-verified: packet stores ...\n// Command: python3 ppuc.py examples/ppuc/qos_mark.c --emit-asm --unsafe-regs r20\n// This is not a verified QoS field mapping and must not be used on hardware.\nhook lan_egress;\n\nu8 tos = pkt.l3.u8[8];\npkt.l3.u8[8] = tos;\nreturn;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 9, column 1: only set_l2_tci(expression) packet stores are supported; other packet offsets are unverified"
+  },
+  {
+    "source": "hook routed_fastpath;\n\nu8 x = 1;\nif (pkt.l3.u8[9] == 1) return; else return;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 4, column 5: register pool exhausted; provide more registers with --unsafe-regs (pool: [20])"
+  },
+  {
+    "source": "hook routed_fastpath;\n\nif (pkt.l3.u8[9] == 1) return; else return;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook routed_fastpath (PC 935)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nld_pkt r20, PKT[0x2812], subop=0x520\nnop\ncbr r20[7:0] == 0x1 -> ppuc_then_1\njmp ppuc_else_2\nppuc_then_1:\nret_hook\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nu8 x = 1; if (17 == x) return; else return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x0\nmovi r20[15:0], 0x1\nnop\ncbr r20[7:0] == 0x11 -> ppuc_then_1\njmp ppuc_else_2\nppuc_then_1:\nret_hook\nppuc_else_2:\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nreturn;\n",
+    "name": "<ppuc>",
+    "unsafe": null,
+    "report": {
+      "hooks": {
+        "561": {
+          "free": [],
+          "confidence": "high"
+        }
+      }
+    },
+    "ok": false,
+    "error": "hook lan_egress (PC 561) has no provably free SPRs and no empirical pool; use --unsafe-regs r20,r21 only for deliberate experiments"
+  },
+  {
+    "source": "hook lan_egress;\nu8 a = 1; u8 b = 2; return;\n",
+    "name": "safe.c",
+    "unsafe": null,
+    "report": {
+      "hooks": {
+        "10": {
+          "free": [
+            5,
+            10,
+            31
+          ],
+          "confidence": "high",
+          "unknown_words_on_paths": 0
+        },
+        "561": {
+          "free": [
+            5,
+            10,
+            31
+          ],
+          "confidence": "high",
+          "unknown_words_on_paths": 0
+        },
+        "935": {
+          "free": [
+            30,
+            31
+          ],
+          "confidence": "high",
+          "unknown_words_on_paths": 0
+        }
+      }
+    },
+    "ok": true,
+    "asm": "; ppuc source: safe.c\n; hook lan_egress (PC 561)\n; register pool: r5, r10, r31\n.org 7616\nmovi r5[31:16], 0x0\nmovi r5[15:0], 0x1\nmovi r10[31:16], 0x0\nmovi r10[15:0], 0x2\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nu8 x = 0;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nx = 1;\nreturn;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "program needs 1203 words, outside the usable program area 7616..8183"
+  },
+  {
+    "source": "hook lan_egress;\nu8 a = 1; u8 b = 2; u8 c = 3; return;\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 2, column 11: register pool exhausted; provide more registers with --unsafe-regs (pool: [20])"
+  },
+  {
+    "source": "hook lan_egress;\n\n{ u8 b = 2; }\nu8 c = 3;\nreturn;\n\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: golden.c\n; hook lan_egress (PC 561)\n; register pool: r20\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20\n.org 7616\nmovi r20[31:16], 0x0\nmovi r20[15:0], 0x2\nmovi r20[31:16], 0x0\nmovi r20[15:0], 0x3\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nreturn;\n",
+    "name": "<ppuc>",
+    "unsafe": [
+      21,
+      20
+    ],
+    "report": null,
+    "ok": true,
+    "asm": "; ppuc source: <ppuc>\n; hook lan_egress (PC 561)\n; register pool: r20, r21\n; WARNING: unsafe register override bypasses hook liveness/confidence checks; r20, r21\n.org 7616\nret_hook\n"
+  },
+  {
+    "source": "hook lan_egress;\nreturn;\n",
+    "name": "<ppuc>",
+    "unsafe": [],
+    "report": null,
+    "ok": false,
+    "error": "unsafe register override must not be empty"
+  },
+  {
+    "source": "hook routed_fastpath;\ndrop(1);\n",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 2, column 1: drop() takes no arguments; use 'drop();'"
+  },
+  {
+    "source": "hook lan_egress; drop();",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 1, column 18: drop() is supported only at hook routed_fastpath (PC 935)"
+  },
+  {
+    "source": "hook lan_ingress; drop();",
+    "name": "golden.c",
+    "unsafe": [
+      20
+    ],
+    "report": null,
+    "ok": false,
+    "error": "line 1, column 19: drop() is supported only at hook routed_fastpath (PC 935)"
+  }
+]

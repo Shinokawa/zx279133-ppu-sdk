@@ -1,0 +1,20 @@
+# Linux kernel style, 100 columns.
+BasedOnStyle: LLVM
+IndentWidth: 8
+UseTab: Always
+TabWidth: 8
+ContinuationIndentWidth: 8
+ColumnLimit: 100
+BreakBeforeBraces: Linux
+IndentCaseLabels: false
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+PointerAlignment: Right
+SortIncludes: Never
+SpaceAfterCStyleCast: false
+AlignConsecutiveMacros: Consecutive
+SeparateDefinitionBlocks: Always

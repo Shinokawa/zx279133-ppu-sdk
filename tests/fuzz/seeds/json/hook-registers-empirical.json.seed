@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "note": "Empirical register pools for hooks where static liveness is blocked. Used by ppuc only when the static pool is empty; generated asm carries a warning with this evidence.",
+  "hooks": {
+    "935": {
+      "free": [
+        28,
+        29,
+        30,
+        31
+      ],
+      "confidence": "empirical",
+      "basis": "Static liveness stops at PC 936 'call 4378, cond=0x3180' (the callee contains words with unknown effects). On the routed hardware fast path that call was never taken in any traced packet; PC 937 commit_eop releases the ME and registers do not carry over to the next packet. Programs writing r28..r31 at this hook rewrote thousands of frames without side effects.",
+      "risk": "If the PC 936 call is taken (condition not decoded), the callee may read these registers."
+    }
+  }
+}

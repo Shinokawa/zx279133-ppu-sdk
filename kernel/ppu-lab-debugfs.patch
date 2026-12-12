@@ -1,0 +1,1409 @@
+Subject: [PATCH] net: zte: add a RAM-only PPU lab debugfs interface
+
+Research and development builds only.  Adds /sys/kernel/debug/zx279133-ppu-lab
+(ABI 2): bounded instruction RAM reads, a lab region inside the upstream
+Golden Reserve for custom microcode, trap capture, hook attach with lease and
+watchdog, single-step tracing and recovery.  Nothing is written to NAND.
+
+--- a/drivers/net/ethernet/zte/zx279133-np.c
++++ b/drivers/net/ethernet/zte/zx279133-np.c
+@@ -7,6 +7,7 @@
+ #include <linux/device.h>
+ #include <linux/etherdevice.h>
+ #include <linux/firmware.h>
++#include <linux/fs.h>
+ #include <linux/if_arp.h>
+ #include <linux/if_vlan.h>
+ #include <linux/inetdevice.h>
+@@ -19,7 +20,10 @@
+ #include <linux/module.h>
+ #include <linux/regmap.h>
+ #include <linux/seq_file.h>
++#include <linux/stdarg.h>
++#include <linux/string.h>
+ #include <linux/unaligned.h>
++#include <linux/uaccess.h>
+ #include <linux/zte_nppt_woe.h>
+ 
+ #include "zx279133.h"
+@@ -1997,6 +2001,8 @@
+ 	return 0;
+ }
+ DEFINE_SHOW_ATTRIBUTE(zx279133_l2br_debug);
++
++int zx279133_ppu_lab_debugfs_init(struct zx279133_eth *eth);
+ 
+ static void zx279133_wanid_debugfs_remove(void *data)
+ {
+@@ -2025,9 +2031,12 @@
+ 
+ 	l2_dentry = debugfs_create_file("zx279133-l2br", 0400, NULL, eth,
+ 					&zx279133_l2br_debug_fops);
+-	return devm_add_action_or_reset(eth->dev,
+-					zx279133_wanid_debugfs_remove,
+-					l2_dentry);
++	ret = devm_add_action_or_reset(eth->dev,
++				       zx279133_wanid_debugfs_remove,
++				       l2_dentry);
++	if (ret)
++		return ret;
++	return zx279133_ppu_lab_debugfs_init(eth);
+ }
+ #endif
+ 
+@@ -4184,9 +4193,1355 @@
+ 		block[i] = (u64)(readl(eth->pps_base + 0x90d5c + i * 8) &
+ 				ZX279133_PPU_CLUSTER_HI_MASK) << 32 |
+ 			   readl(eth->pps_base + 0x90d58 + i * 8);
++	return 0;
++}
++
++#ifdef CONFIG_DEBUG_FS
++/*
++ * SG350H PPU lab (research builds only).
++ *
++ * RAM-only, firmware-pinned and bounded.  The trap word, the instruction
++ * injection latch (0x900cc/0x900d0/0x900c0) and the capture flow follow
++ * zx279133_ppu_capture_mode() above.  Region layout (inclusive PCs):
++ *
++ *   [FIRST, TRAMP)      program area, written by "wblock"
++ *   [TRAMP, TRAMP + 3]  trampoline block: traps, or while attached
++ *                       { displaced hook word, jmp hook + 1, trap, trap }
++ *   [GUARD, LAST]       guard block: always four traps
++ *
++ * The kernel keeps a shadow of the region.  A finished or timed-out run and
++ * every detach restore the hook word first and then resume every ME parked
++ * on a trap in the region at the hook PC through the injection latch.  The
++ * region is only rewritten after that.  Resumes are repeated because an ME
++ * that stayed stopped for more than about 50-70 ms can re-stop after a single
++ * injection.  Programs must be loop-free; the host assembler enforces
++ * forward-only control flow and the kernel does not recover a looping ME.
++ */
++#ifndef ZX279133_PPU_LAB_FIRST_PC
++#define ZX279133_PPU_LAB_FIRST_PC	7616U
++#endif
++#ifndef ZX279133_PPU_LAB_LAST_PC
++#define ZX279133_PPU_LAB_LAST_PC	8191U
++#endif
++#define ZX279133_PPU_LAB_GUARD_PC	(ZX279133_PPU_LAB_LAST_PC - 3U)
++#define ZX279133_PPU_LAB_TRAMP_PC	(ZX279133_PPU_LAB_GUARD_PC - 4U)
++#define ZX279133_PPU_LAB_WORDS		(ZX279133_PPU_LAB_LAST_PC - \
++					 ZX279133_PPU_LAB_FIRST_PC + 1U)
++#define ZX279133_PPU_LAB_TRAP		0x0080000017d80000ULL
++#define ZX279133_PPU_LAB_IDLE		0x0018000000000040ULL
++#define ZX279133_PPU_LAB_FW_CRC		0xef1d7647U
++#define ZX279133_PPU_LAB_SLOTS		16384U
++#define ZX279133_PPU_LAB_WORD_MASK	GENMASK_ULL(58, 0)
++#define ZX279133_PPU_LAB_DUMP_MAX	256U
++#define ZX279133_PPU_LAB_REGS_MAX	32U
++#define ZX279133_PPU_LAB_RESULT_SIZE	65536
++#define ZX279133_PPU_LAB_COMMAND_SIZE	192
++#define ZX279133_PPU_LAB_LEASE_MAX_MS	600000U
++#define ZX279133_PPU_LAB_POLL_MS	2U
++#define ZX279133_PPU_LAB_RESUME_MS	60U
++
++static_assert(ZX279133_PPU_LAB_FIRST_PC % 4 == 0);
++static_assert((ZX279133_PPU_LAB_LAST_PC + 1) % 4 == 0);
++static_assert(ZX279133_PPU_LAB_TRAMP_PC >= ZX279133_PPU_LAB_FIRST_PC + 4);
++static_assert(ZX279133_PPU_LAB_LAST_PC < ZX279133_PPU_LAB_SLOTS);
++/* The region must stay inside upstream's v2.0 Golden Reserve (5748..8191 on next,
++ * < 8192 so cbr can target it).  If upstream changes its slot plan, the
++ * build fails here instead of silently overwriting upstream microcode.
++ */
++#if !defined(ZX279133_PPU_GOLDEN_RESERVE_PC) || !defined(ZX279133_PPU_CBR_TARGET_LIMIT)
++#error "PPU lab needs the upstream v2.0 PPU slot layout (Golden Reserve)"
++#endif
++static_assert(ZX279133_PPU_LAB_FIRST_PC >= ZX279133_PPU_GOLDEN_RESERVE_PC);
++static_assert(ZX279133_PPU_LAB_LAST_PC < ZX279133_PPU_CBR_TARGET_LIMIT);
++
++struct zx279133_ppu_lab_hook {
++	u16 pc;
++	u64 orig;
++	bool attach;	/* displaced word is plain data flow and may be relocated */
++};
++
++/* Capture sites and factory words from zx279133_ppu_capture_mode(), plus
++ * PC 935 found by single-step tracing.  The VID-key dependent site (PC
++ * 139/650) is excluded.  Attachable sites displace a word without control
++ * flow: LD_META at PC 10 and PC 561 (host-bound path), ST_META at PC 935.
++ */
++static const struct zx279133_ppu_lab_hook zx279133_ppu_lab_hooks[] = {
++	{ 10, 0x0701000018380523ULL, true },
++	{ 561, 0x0701000018380523ULL, true },
++	/* Routed hardware fast path: ST_META META[0x1840] <- r5, after the
++	 * queue (PC 934) and egress-tag (PC 836) writes and before the commit
++	 * at PC 937.  Only hardware-offloaded flows reach it.
++	 */
++	{ 935, 0x040000280000041bULL, true },
++	{ 77, 0x0018000120800004ULL, false },
++	{ 106, 0x0018000120800004ULL, false },
++	{ 78, 0x01080027823ccbe0ULL, false },
++	{ 107, 0x01080036024d4be0ULL, false },
++	{ 133, 0x0750000028122880ULL, false },
++	{ 134, 0x0750100028182887ULL, false },
++	{ 135, 0x07500000280c2860ULL, false },
++	{ 136, 0x0750100018782863ULL, false },
++	{ 137, 0x0750500018702863ULL, false },
++	{ 138, 0x0750900008000523ULL, false },
++	{ 140, 0x0000000000000000ULL, false },
++	{ 141, 0x0550d01800000522ULL, false },
++	{ 142, 0x0018000560800004ULL, false },
++	{ 143, 0x01080048004b4be0ULL, false },
++	{ 150, 0x00180001c0800004ULL, false },
++	{ 151, 0x0108004c0304cbe0ULL, false },
++	{ 653, 0x0018000560800004ULL, false },
++	{ 661, 0x00180001c0800004ULL, false },
++	{ 1277, 0x00180081a9000004ULL, false },
++	{ 1482, 0x00180081a9000004ULL, false },
++	{ 1489, 0x00180081a9000004ULL, false },
++	{ 1788, 0x00180081a9000004ULL, false },
++	{ 2949, 0x0018000560800004ULL, false },
++	{ 2957, 0x00180001c0800004ULL, false },
++	{ 3398, 0x0018000560800004ULL, false },
++	{ 3406, 0x00180001c0800004ULL, false },
++};
++
++struct zx279133_ppu_lab {
++	struct zx279133_eth *eth;
++	struct mutex lock;		/* serialises commands and the watchdog */
++	struct delayed_work watchdog;
++	char *result;
++	size_t result_len;
++	u64 shadow[ZX279133_PPU_LAB_WORDS];
++	bool shadow_valid;
++	bool dead;			/* device teardown in progress */
++	const struct zx279133_ppu_lab_hook *attached;
++	u16 attach_entry;
++	u32 saved_imask;		/* low byte of 0x90008 owned while attached */
++	bool imask_owned;
++	unsigned long lease_end;
++	u32 attaches;
++	u32 detaches;
++	u32 recovered;			/* MEs resumed by detach or resume */
++	int last_detach_ret;
++	const char *last_detach_reason;
++};
++
++static int zx279133_ppu_query_key_read(struct zx279133_eth *eth, u8 me,
++				     struct zte_nppt_ppu_context *context);
++
++static u64 zx279133_ppu_lab_jmp(u16 target_pc, u16 cur_pc)
++{
++	return 0x0108000000000520ULL | ((u64)(cur_pc + 1) << 31) |
++	       ((u64)target_pc << 15);
++}
++
++static bool zx279133_ppu_lab_in_region(u32 pc)
++{
++	return pc >= ZX279133_PPU_LAB_FIRST_PC &&
++	       pc <= ZX279133_PPU_LAB_LAST_PC;
++}
++
++static const struct zx279133_ppu_lab_hook *zx279133_ppu_lab_hook_find(u32 pc)
++{
++	unsigned int i;
++
++	for (i = 0; i < ARRAY_SIZE(zx279133_ppu_lab_hooks); i++)
++		if (zx279133_ppu_lab_hooks[i].pc == pc)
++			return &zx279133_ppu_lab_hooks[i];
++	return NULL;
++}
++
++static u32 zx279133_ppu_lab_stopped(struct zx279133_eth *eth)
++{
++	return readl(eth->pps_base + 0x90004) & 0xff;
++}
++
++static u32 zx279133_ppu_lab_me_pc(struct zx279133_eth *eth, unsigned int me)
++{
++	return readl(eth->pps_base + 0x90100 + me * 4) & 0xffff;
++}
++
++/* Callers hold np_ind_lock and the PPU core clock gate. */
++static int zx279133_ppu_lab_publish(struct zx279133_ppu_lab *lab, u32 pc,
++				    const u64 block[4])
++{
++	unsigned int base = pc - ZX279133_PPU_LAB_FIRST_PC;
++	int ret, pass;
++
++	for (pass = 0; pass < 3; pass++) {
++		ret = zx279133_ppu_hash_write(lab->eth, pc, block);
++		if (!ret)
++			break;
++	}
++	if (!ret)
++		memcpy(&lab->shadow[base], block, 4 * sizeof(u64));
++	return ret;
++}
++
++static int zx279133_ppu_lab_fill_traps(struct zx279133_ppu_lab *lab, u32 first,
++				       u32 last, bool update_shadow)
++{
++	static const u64 traps[4] = {
++		ZX279133_PPU_LAB_TRAP, ZX279133_PPU_LAB_TRAP,
++		ZX279133_PPU_LAB_TRAP, ZX279133_PPU_LAB_TRAP,
++	};
++	u64 saved[4];
++	u32 pc;
++	int ret = 0, err;
++
++	for (pc = first; pc <= last; pc += 4) {
++		unsigned int base = pc - ZX279133_PPU_LAB_FIRST_PC;
++
++		memcpy(saved, &lab->shadow[base], sizeof(saved));
++		err = zx279133_ppu_lab_publish(lab, pc, traps);
++		if (!update_shadow)
++			memcpy(&lab->shadow[base], saved, sizeof(saved));
++		if (err && !ret)
++			ret = err;
++	}
++	return ret;
++}
++
++/* Inject "jmp target" into every stopped ME (inside the region unless
++ * any_pc) until none has been stopped for four consecutive checks.
++ * An ME left stopped for more than about 50-70 ms can re-stop after the
++ * first injection; injecting again succeeds.  Returns the resumed mask.
++ */
++static u32 zx279133_ppu_lab_resume_pc(struct zx279133_eth *eth, u16 target,
++				      bool any_pc)
++{
++	unsigned long deadline = jiffies +
++				 msecs_to_jiffies(ZX279133_PPU_LAB_RESUME_MS);
++	u32 mask, pc, resumed = 0;
++	unsigned int me, quiet = 0;
++	u64 jmp;
++
++	do {
++		bool any = false;
++
++		mask = zx279133_ppu_lab_stopped(eth);
++		for (me = 0; me < 8; me++) {
++			if (!(mask & BIT(me)))
++				continue;
++			pc = zx279133_ppu_lab_me_pc(eth, me);
++			if (!any_pc && !zx279133_ppu_lab_in_region(pc))
++				continue;
++			jmp = zx279133_ppu_lab_jmp(target, pc);
++			writel(lower_32_bits(jmp), eth->pps_base + 0x900cc);
++			writel(upper_32_bits(jmp), eth->pps_base + 0x900d0);
++			writel(BIT(me), eth->pps_base + 0x900c0);
++			resumed |= BIT(me);
++			any = true;
++		}
++		quiet = any ? 0 : quiet + 1;
++		if (quiet >= 4)
++			break;
++		usleep_range(500, 600);
++	} while (time_before(jiffies, deadline));
++	return resumed;
++}
++
++static u32 zx279133_ppu_lab_resume(struct zx279133_eth *eth, u16 hook_pc)
++{
++	return zx279133_ppu_lab_resume_pc(eth, hook_pc, false);
++}
++
++static bool zx279133_ppu_lab_region_clear(struct zx279133_eth *eth)
++{
++	u32 mask = zx279133_ppu_lab_stopped(eth);
++	unsigned int me;
++
++	for (me = 0; me < 8; me++)
++		if ((mask & BIT(me)) &&
++		    zx279133_ppu_lab_in_region(zx279133_ppu_lab_me_pc(eth, me)))
++			return false;
++	return true;
++}
++
++static int zx279133_ppu_lab_restore_hook(struct zx279133_eth *eth,
++					 const struct zx279133_ppu_lab_hook *hook)
++{
++	u64 block[4];
++	int ret, pass;
++
++	for (pass = 0; pass < 3; pass++) {
++		ret = zx279133_ppu_instruction_read(eth, hook->pc & ~3U, block);
++		if (ret)
++			continue;
++		block[hook->pc & 3U] = hook->orig;
++		ret = zx279133_ppu_hash_write(eth, hook->pc & ~3U, block);
++		if (!ret)
++			return 0;
++	}
++	dev_err(eth->dev, "PPU lab could not restore hook PC %u: %d\n",
++		hook->pc, ret);
++	return ret;
++}
++
++static bool zx279133_ppu_lab_block_is_traps(const u64 block[4])
++{
++	return block[0] == ZX279133_PPU_LAB_TRAP &&
++	       block[1] == ZX279133_PPU_LAB_TRAP &&
++	       block[2] == ZX279133_PPU_LAB_TRAP &&
++	       block[3] == ZX279133_PPU_LAB_TRAP;
++}
++
++struct zx279133_ppu_lab_run_result {
++	struct zte_nppt_ppu_context context;
++	u8 me;
++	u16 trap_pc;
++	u32 resumed;
++	bool swept;
++	int sweep_ret;
++};
++
++static int zx279133_ppu_lab_run(struct zx279133_ppu_lab *lab,
++				const struct zx279133_ppu_lab_hook *hook,
++				u16 entry,
++				struct zx279133_ppu_lab_run_result *res)
++{
++	struct zx279133_eth *eth = lab->eth;
++	struct zte_nppt_ppu_context *context = &res->context;
++	u64 original[4], block[4], check[4];
++	u32 gate, mask, now, interrupt_mask = 0;
++	unsigned long deadline;
++	bool mask_changed = false, patched = false;
++	unsigned int me, i;
++	int ret, restored;
++
++	memset(res, 0, sizeof(*res));
++	res->me = 0xff;
++	context->key_rc = -ENODATA;
++	context->firmware_crc = READ_ONCE(eth->ppu_firmware_crc32);
++	if (context->firmware_crc != ZX279133_PPU_LAB_FW_CRC)
++		return -ESTALE;
++	if (!lab->shadow_valid)
++		return -ENODATA;
++	if (lab->attached)
++		return -EBUSY;
++	if (entry < ZX279133_PPU_LAB_FIRST_PC ||
++	    entry >= ZX279133_PPU_LAB_TRAMP_PC)
++		return -ERANGE;
++
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	if (zx279133_ppu_lab_stopped(eth)) {
++		ret = -EBUSY;
++		goto out_gate;
++	}
++	interrupt_mask = readl(eth->pps_base + 0x90008);
++	context->interrupt_mask = interrupt_mask;
++	mask_changed = true;
++	writel(interrupt_mask & ~0xff, eth->pps_base + 0x90008);
++	if (readl(eth->pps_base + 0x90008) & 0xff) {
++		ret = -EIO;
++		goto out_gate;
++	}
++
++	ret = zx279133_ppu_instruction_read(eth, hook->pc & ~3U, original);
++	if (ret)
++		goto out_gate;
++	if (original[hook->pc & 3U] != hook->orig) {
++		ret = -ESTALE;
++		goto out_gate;
++	}
++	/* Fall-through past the program must stop in the trampoline/guard. */
++	for (i = ZX279133_PPU_LAB_TRAMP_PC; i <= ZX279133_PPU_LAB_GUARD_PC;
++	     i += 4) {
++		ret = zx279133_ppu_instruction_read(eth, i, check);
++		if (ret)
++			goto out_gate;
++		if (!zx279133_ppu_lab_block_is_traps(check)) {
++			ret = -EINVAL;
++			goto out_gate;
++		}
++	}
++
++	context->stage = 1;
++	memcpy(block, original, sizeof(block));
++	block[hook->pc & 3U] = zx279133_ppu_lab_jmp(entry, hook->pc);
++	patched = true;
++	ret = zx279133_ppu_hash_write(eth, hook->pc & ~3U, block);
++	if (ret)
++		goto restore;
++
++	context->stage = 2;
++	ret = -ETIMEDOUT;
++	deadline = jiffies + msecs_to_jiffies(100);
++	do {
++		mask = zx279133_ppu_lab_stopped(eth);
++		for (me = 0; me < 8; me++) {
++			if (!(mask & BIT(me)))
++				continue;
++			now = zx279133_ppu_lab_me_pc(eth, me);
++			if (!zx279133_ppu_lab_in_region(now))
++				continue;
++			res->me = me;
++			res->trap_pc = now;
++			context->captured = true;
++			context->stage = 3;
++			context->stopped_before = mask;
++			context->pc_before = now;
++			for (i = 0; i < ARRAY_SIZE(context->words); i++)
++				context->words[i] = readl(eth->pps_base +
++							  0x94400 + me * 0x400 +
++							  i * 4);
++			context->pc_after = zx279133_ppu_lab_me_pc(eth, me);
++			context->stopped_after = zx279133_ppu_lab_stopped(eth);
++			context->key_rc = zx279133_ppu_query_key_read(eth, me,
++								      context);
++			if (!context->key_rc)
++				context->stage = 4;
++			ret = 0;
++			goto restore;
++		}
++		usleep_range(100, 200);
++	} while (time_before(jiffies, deadline));
++
++restore:
++	if (patched) {
++		restored = zx279133_ppu_lab_restore_hook(eth, hook);
++		context->restore_verified = !restored;
++		if (restored) {
++			/* As in v1: skip the displaced word rather than leave
++			 * trapped MEs stopped.
++			 */
++			ret = restored;
++			res->resumed = zx279133_ppu_lab_resume(eth,
++							       hook->pc + 1);
++		} else {
++			/* Also on timeout: a late ME may be parked on a trap.
++			 * The region is not swept; looping programs are rejected
++			 * by the assembler instead.
++			 */
++			res->resumed = zx279133_ppu_lab_resume(eth, hook->pc);
++		}
++		context->resume_verified = zx279133_ppu_lab_region_clear(eth);
++		if (!context->resume_verified && !ret)
++			ret = -EIO;
++	}
++
++out_gate:
++	if (mask_changed) {
++		context->stopped_final = zx279133_ppu_lab_stopped(eth);
++		if (context->stopped_final) {
++			context->resume_verified = false;
++			if (!ret)
++				ret = -EIO;
++		}
++		writel((readl(eth->pps_base + 0x90008) & ~0xff) |
++		       (interrupt_mask & 0xff), eth->pps_base + 0x90008);
++		context->mask_restored =
++			(readl(eth->pps_base + 0x90008) & 0xff) ==
++			(interrupt_mask & 0xff);
++		if (!context->mask_restored && !ret)
++			ret = -EIO;
++	}
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	return ret;
++}
++
++static int zx279133_ppu_lab_detach_locked(struct zx279133_ppu_lab *lab,
++					  const char *reason, u32 *resumed)
++{
++	const struct zx279133_ppu_lab_hook *hook = lab->attached;
++	struct zx279133_eth *eth = lab->eth;
++	u32 gate, interrupt_mask;
++	bool hook_restored;
++	int ret, err;
++
++	*resumed = 0;
++	if (!hook)
++		return -ENODATA;
++
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	interrupt_mask = readl(eth->pps_base + 0x90008);
++	if (lab->imask_owned)
++		interrupt_mask = (interrupt_mask & ~0xff) |
++				 (lab->saved_imask & 0xff);
++	writel(interrupt_mask & ~0xff, eth->pps_base + 0x90008);
++
++	ret = zx279133_ppu_lab_restore_hook(eth, hook);
++	hook_restored = !ret;
++	if (hook_restored) {
++		/* Resume parked MEs first (within the ~50-70 ms window, with
++		 * repeated injections), then restore the trampoline.
++		 */
++		usleep_range(1000, 1100);
++		*resumed = zx279133_ppu_lab_resume(eth, hook->pc);
++		lab->recovered += hweight32(*resumed);
++		if (!zx279133_ppu_lab_region_clear(eth))
++			ret = -EIO;
++		err = zx279133_ppu_lab_fill_traps(lab, ZX279133_PPU_LAB_TRAMP_PC,
++						  ZX279133_PPU_LAB_TRAMP_PC + 3,
++						  true);
++		if (err && !ret)
++			ret = err;
++	}
++
++	/* While the hook still points into the region keep the debug stops
++	 * resumable (low byte clear) and let the watchdog retry.
++	 */
++	if (hook_restored)
++		writel((readl(eth->pps_base + 0x90008) & ~0xff) |
++		       (interrupt_mask & 0xff), eth->pps_base + 0x90008);
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++
++	if (hook_restored) {
++		lab->attached = NULL;
++		lab->imask_owned = false;
++	}
++	lab->detaches++;
++	lab->last_detach_ret = ret;
++	lab->last_detach_reason = reason;
++	if (ret)
++		dev_err(eth->dev, "PPU lab detach (%s) failed: %d\n",
++			reason, ret);
++	return ret;
++}
++
++static int zx279133_ppu_lab_attach_locked(struct zx279133_ppu_lab *lab,
++					  const struct zx279133_ppu_lab_hook *hook,
++					  u16 entry, u32 lease_ms)
++{
++	struct zx279133_eth *eth = lab->eth;
++	u64 original[4], block[4], tramp[4];
++	u32 gate;
++	int ret;
++
++	if (READ_ONCE(eth->ppu_firmware_crc32) != ZX279133_PPU_LAB_FW_CRC)
++		return -ESTALE;
++	if (lab->attached)
++		return -EBUSY;
++	if (!hook->attach)
++		return -EOPNOTSUPP;
++	if (!lab->shadow_valid)
++		return -ENODATA;
++	if (entry < ZX279133_PPU_LAB_FIRST_PC ||
++	    entry >= ZX279133_PPU_LAB_TRAMP_PC)
++		return -ERANGE;
++	if (!lease_ms || lease_ms > ZX279133_PPU_LAB_LEASE_MAX_MS)
++		return -EINVAL;
++
++	tramp[0] = hook->orig;
++	tramp[1] = zx279133_ppu_lab_jmp(hook->pc + 1,
++					ZX279133_PPU_LAB_TRAMP_PC + 1);
++	tramp[2] = ZX279133_PPU_LAB_TRAP;
++	tramp[3] = ZX279133_PPU_LAB_TRAP;
++
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	if (zx279133_ppu_lab_stopped(eth)) {
++		ret = -EBUSY;
++		goto out;
++	}
++	ret = zx279133_ppu_instruction_read(eth, hook->pc & ~3U, original);
++	if (ret)
++		goto out;
++	if (original[hook->pc & 3U] != hook->orig) {
++		ret = -ESTALE;
++		goto out;
++	}
++	/* Keep the low byte of 0x90008 clear for the whole attachment, as
++	 * zx279133_ppu_capture_mode() and the OEM debugger do while traps are
++	 * expected, and restore it on detach.
++	 */
++	lab->saved_imask = readl(eth->pps_base + 0x90008);
++	writel(lab->saved_imask & ~0xff, eth->pps_base + 0x90008);
++	if (readl(eth->pps_base + 0x90008) & 0xff) {
++		writel(lab->saved_imask, eth->pps_base + 0x90008);
++		ret = -EIO;
++		goto out;
++	}
++	lab->imask_owned = true;
++	ret = zx279133_ppu_lab_publish(lab, ZX279133_PPU_LAB_TRAMP_PC, tramp);
++	if (ret)
++		goto out_imask;
++	memcpy(block, original, sizeof(block));
++	block[hook->pc & 3U] = zx279133_ppu_lab_jmp(entry, hook->pc);
++	ret = zx279133_ppu_hash_write(eth, hook->pc & ~3U, block);
++	if (ret) {
++		zx279133_ppu_lab_restore_hook(eth, hook);
++		zx279133_ppu_lab_fill_traps(lab, ZX279133_PPU_LAB_TRAMP_PC,
++					    ZX279133_PPU_LAB_TRAMP_PC + 3, true);
++		goto out_imask;
++	}
++	lab->attached = hook;
++	lab->attach_entry = entry;
++	lab->lease_end = jiffies + msecs_to_jiffies(lease_ms);
++	lab->attaches++;
++	goto out;
++out_imask:
++	writel((readl(eth->pps_base + 0x90008) & ~0xff) |
++	       (lab->saved_imask & 0xff), eth->pps_base + 0x90008);
++	lab->imask_owned = false;
++out:
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	if (!ret)
++		mod_delayed_work(system_wq, &lab->watchdog,
++				 msecs_to_jiffies(ZX279133_PPU_LAB_POLL_MS));
++	return ret;
++}
++
++static void zx279133_ppu_lab_watchdog(struct work_struct *work)
++{
++	struct zx279133_ppu_lab *lab =
++		container_of(to_delayed_work(work), struct zx279133_ppu_lab,
++			     watchdog);
++	const char *reason = NULL;
++	u32 resumed;
++
++	mutex_lock(&lab->lock);
++	if (!lab->attached || lab->dead)
++		goto out;
++	if (time_after_eq(jiffies, lab->lease_end))
++		reason = "lease";
++	else if (zx279133_ppu_lab_stopped(lab->eth))
++		reason = "stopped";
++	if (reason)
++		zx279133_ppu_lab_detach_locked(lab, reason, &resumed);
++	if (lab->attached)
++		schedule_delayed_work(&lab->watchdog,
++				      msecs_to_jiffies(ZX279133_PPU_LAB_POLL_MS));
++out:
++	mutex_unlock(&lab->lock);
++}
++
++static void zx279133_ppu_lab_reset_result(struct zx279133_ppu_lab *lab)
++{
++	lab->result[0] = '\0';
++	lab->result_len = 0;
++}
++
++static __printf(2, 3)
++int zx279133_ppu_lab_set_result(struct zx279133_ppu_lab *lab,
++				const char *format, ...)
++{
++	va_list args;
++	int len;
++
++	va_start(args, format);
++	len = vsnprintf(lab->result, ZX279133_PPU_LAB_RESULT_SIZE, format, args);
++	va_end(args);
++	if (len < 0)
++		return len;
++	lab->result_len = min_t(size_t, len, ZX279133_PPU_LAB_RESULT_SIZE - 1);
+ 	return 0;
+ }
+ 
++static __printf(2, 3)
++void zx279133_ppu_lab_append(struct zx279133_ppu_lab *lab,
++			     const char *format, ...)
++{
++	size_t room = ZX279133_PPU_LAB_RESULT_SIZE - lab->result_len;
++	va_list args;
++	int len;
++
++	if (room <= 1)
++		return;
++	va_start(args, format);
++	len = vsnprintf(lab->result + lab->result_len, room, format, args);
++	va_end(args);
++	if (len > 0)
++		lab->result_len += min_t(size_t, len, room - 1);
++}
++
++static void zx279133_ppu_lab_append_context(struct zx279133_ppu_lab *lab,
++					    const struct zte_nppt_ppu_context *c)
++{
++	unsigned int i;
++
++	zx279133_ppu_lab_append(lab, "words");
++	for (i = 0; i < ZTE_NPPT_PPU_CONTEXT_WORDS; i++)
++		zx279133_ppu_lab_append(lab, " %08x", c->words[i]);
++	zx279133_ppu_lab_append(lab, "\nkey rc=%d bank=%u", c->key_rc,
++				c->key_bank);
++	for (i = 0; i < ARRAY_SIZE(c->key); i++)
++		zx279133_ppu_lab_append(lab, " %08x", c->key[i]);
++	zx279133_ppu_lab_append(lab, "\n");
++}
++
++static ssize_t zx279133_ppu_lab_read(struct file *file, char __user *user,
++				    size_t size, loff_t *ppos)
++{
++	struct zx279133_ppu_lab *lab = file->private_data;
++	ssize_t ret;
++
++	mutex_lock(&lab->lock);
++	ret = simple_read_from_buffer(user, size, ppos, lab->result,
++				      lab->result_len);
++	mutex_unlock(&lab->lock);
++	return ret;
++}
++
++static int zx279133_ppu_lab_cmd_dump(struct zx279133_ppu_lab *lab, u32 pc,
++				     u32 count)
++{
++	struct zx279133_eth *eth = lab->eth;
++	u64 block[4];
++	u32 gate, end;
++	int ret = 0;
++
++	if (!count || count > ZX279133_PPU_LAB_DUMP_MAX ||
++	    pc >= ZX279133_PPU_LAB_SLOTS ||
++	    count > ZX279133_PPU_LAB_SLOTS - pc)
++		return -ERANGE;
++	end = pc + count;
++	pc &= ~3U;
++	zx279133_ppu_lab_reset_result(lab);
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	for (; pc < end; pc += 4) {
++		ret = zx279133_ppu_instruction_read(eth, pc, block);
++		if (ret)
++			break;
++		zx279133_ppu_lab_append(lab, "pc=%u %016llx %016llx %016llx %016llx\n",
++					pc, block[0], block[1], block[2],
++					block[3]);
++	}
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	return ret;
++}
++
++static int zx279133_ppu_lab_cmd_regs(struct zx279133_ppu_lab *lab, u32 samples)
++{
++	struct zx279133_eth *eth = lab->eth;
++	unsigned int s, me;
++	u32 gate;
++
++	if (!samples || samples > ZX279133_PPU_LAB_REGS_MAX)
++		return -ERANGE;
++	zx279133_ppu_lab_reset_result(lab);
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	for (s = 0; s < samples; s++) {
++		zx279133_ppu_lab_append(lab, "s=%u stopped=%08x imask=%08x bank=%08x pc",
++					s, readl(eth->pps_base + 0x90004),
++					readl(eth->pps_base + 0x90008),
++					readl(eth->pps_base + 0x900c8));
++		for (me = 0; me < 8; me++)
++			zx279133_ppu_lab_append(lab, " %08x",
++						readl(eth->pps_base + 0x90100 +
++						      me * 4));
++		zx279133_ppu_lab_append(lab, "\n");
++		udelay(10);
++	}
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	return 0;
++}
++
++static int zx279133_ppu_lab_cmd_wblock(struct zx279133_ppu_lab *lab, u32 pc,
++				       const u64 block[4])
++{
++	struct zx279133_eth *eth = lab->eth;
++	unsigned int i;
++	u32 gate;
++	int ret;
++
++	if (lab->attached)
++		return -EBUSY;
++	if (!lab->shadow_valid)
++		return -ENODATA;
++	if (pc % 4 || pc < ZX279133_PPU_LAB_FIRST_PC ||
++	    pc >= ZX279133_PPU_LAB_TRAMP_PC)
++		return -ERANGE;
++	for (i = 0; i < 4; i++)
++		if (block[i] & ~ZX279133_PPU_LAB_WORD_MASK)
++			return -EINVAL;
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	ret = zx279133_ppu_lab_publish(lab, pc, block);
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	if (!ret)
++		zx279133_ppu_lab_set_result(lab, "wblock pc=%u %016llx %016llx %016llx %016llx\n",
++					    pc, block[0], block[1], block[2],
++					    block[3]);
++	return ret;
++}
++
++/* Manual recovery: inject "jmp PC" into every stopped ME. */
++static int zx279133_ppu_lab_cmd_resume(struct zx279133_ppu_lab *lab, u32 pc)
++{
++	struct zx279133_eth *eth = lab->eth;
++	u32 gate, imask, before, after, resumed;
++
++	if (lab->attached)
++		return -EBUSY;
++	if (pc >= ZX279133_PPU_LAB_SLOTS)
++		return -ERANGE;
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	imask = readl(eth->pps_base + 0x90008);
++	writel(imask & ~0xff, eth->pps_base + 0x90008);
++	before = zx279133_ppu_lab_stopped(eth);
++	resumed = zx279133_ppu_lab_resume_pc(eth, pc, true);
++	after = zx279133_ppu_lab_stopped(eth);
++	writel((readl(eth->pps_base + 0x90008) & ~0xff) | (imask & 0xff),
++	       eth->pps_base + 0x90008);
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	lab->recovered += hweight32(resumed);
++	zx279133_ppu_lab_set_result(lab,
++		"resume pc=%u stopped=%02x->%02x resumed=%02x imask=%08x\n",
++		pc, before, after, resumed, imask);
++	return after ? -EIO : 0;
++}
++
++
++/*
++ * Single-step trace (OEM protocol, docs/HARDWARE.md): a trap is patched
++ * at HOOK (as zx279133_ppu_capture_mode() does), the first ME that stops is
++ * stepped NSTEPS instructions through the injection latch (0x900cc/0x900d0)
++ * and the step control (0x900c4), and finally continued in place.  Everything
++ * happens inside one call so the ME is never left stopped long enough to
++ * reach the ~50-70 ms limit after which a single resume is not reliable.
++ * With ENTRY != 0 the first step executes "jmp ENTRY" instead of the
++ * displaced hook word, i.e. the trace follows a lab program.
++ */
++#define ZX279133_PPU_LAB_TRACE_MAX	256U
++#define ZX279133_PPU_LAB_CTX_WORDS	129U
++
++struct zx279133_ppu_lab_trace {
++	u32 ctx[ZX279133_PPU_LAB_CTX_WORDS];
++	u32 prev[ZX279133_PPU_LAB_CTX_WORDS];
++};
++
++static void zx279133_ppu_lab_ctx_read(struct zx279133_eth *eth, unsigned int me,
++				      u32 *ctx)
++{
++	unsigned int i;
++
++	for (i = 0; i < ZX279133_PPU_LAB_CTX_WORDS; i++)
++		ctx[i] = readl(eth->pps_base + 0x94400 + me * 0x400 + i * 4);
++}
++
++static int zx279133_ppu_lab_word_at(struct zx279133_eth *eth, u32 pc, u64 *word)
++{
++	u64 block[4];
++	int ret;
++
++	if (pc >= ZX279133_PPU_LAB_SLOTS)
++		return -ERANGE;
++	ret = zx279133_ppu_instruction_read(eth, pc & ~3U, block);
++	if (!ret)
++		*word = block[pc & 3U];
++	return ret;
++}
++
++static void zx279133_ppu_lab_inject(struct zx279133_eth *eth, u64 word)
++{
++	writel(lower_32_bits(word), eth->pps_base + 0x900cc);
++	writel(upper_32_bits(word), eth->pps_base + 0x900d0);
++}
++
++/* Resume every stopped ME until quiet: at its own stop PC ("jmp here"), or
++ * at the hook when it is parked on a lab trap (a "jmp here" would re-trap).
++ */
++static u32 zx279133_ppu_lab_resume_here(struct zx279133_eth *eth, u16 hook_pc)
++{
++	unsigned long deadline = jiffies +
++				 msecs_to_jiffies(ZX279133_PPU_LAB_RESUME_MS);
++	unsigned int me, quiet = 0;
++	u32 mask, pc, resumed = 0;
++
++	do {
++		mask = zx279133_ppu_lab_stopped(eth);
++		for (me = 0; me < 8; me++) {
++			if (!(mask & BIT(me)))
++				continue;
++			pc = zx279133_ppu_lab_me_pc(eth, me);
++			zx279133_ppu_lab_inject(eth, zx279133_ppu_lab_jmp(
++				zx279133_ppu_lab_in_region(pc) ? hook_pc : pc, pc));
++			writel(BIT(me), eth->pps_base + 0x900c0);
++			resumed |= BIT(me);
++		}
++		quiet = mask ? 0 : quiet + 1;
++		if (quiet >= 4)
++			break;
++		usleep_range(500, 600);
++	} while (time_before(jiffies, deadline));
++	return resumed;
++}
++
++static int zx279133_ppu_lab_cmd_trace(struct zx279133_ppu_lab *lab,
++				      const struct zx279133_ppu_lab_hook *hook,
++				      u32 nsteps, u32 entry, u32 dbg)
++{
++	struct zx279133_eth *eth = lab->eth;
++	struct zx279133_ppu_lab_trace *t;
++	u64 original[4], block[4], word, next_word;
++	u32 gate, imask, dbg_saved = 0, mask, pc, new_pc, resumed = 0;
++	unsigned long deadline;
++	unsigned int me = 8, i, step, done = 0;
++	const char *stop = "steps";
++	bool patched = false;
++	ktime_t t0 = 0;
++	int ret, err;
++
++	if (READ_ONCE(eth->ppu_firmware_crc32) != ZX279133_PPU_LAB_FW_CRC)
++		return -ESTALE;
++	if (lab->attached)
++		return -EBUSY;
++	if (!nsteps || nsteps > ZX279133_PPU_LAB_TRACE_MAX)
++		return -ERANGE;
++	if (entry && (entry < ZX279133_PPU_LAB_FIRST_PC ||
++		      entry >= ZX279133_PPU_LAB_TRAMP_PC))
++		return -ERANGE;
++	t = kzalloc(sizeof(*t), GFP_KERNEL);
++	if (!t)
++		return -ENOMEM;
++
++	zx279133_ppu_lab_reset_result(lab);
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	if (zx279133_ppu_lab_stopped(eth)) {
++		ret = -EBUSY;
++		goto out_gate;
++	}
++	imask = readl(eth->pps_base + 0x90008);
++	writel(imask & ~0xff, eth->pps_base + 0x90008);
++	if (dbg) {
++		dbg_saved = readl(eth->pps_base + 0x80010);
++		writel(dbg_saved | BIT(0), eth->pps_base + 0x80010);
++	}
++	ret = zx279133_ppu_instruction_read(eth, hook->pc & ~3U, original);
++	if (ret)
++		goto out_mask;
++	if (original[hook->pc & 3U] != hook->orig) {
++		ret = -ESTALE;
++		goto out_mask;
++	}
++	memcpy(block, original, sizeof(block));
++	block[hook->pc & 3U] = ZX279133_PPU_LAB_TRAP;
++	patched = true;
++	ret = zx279133_ppu_hash_write(eth, hook->pc & ~3U, block);
++	if (ret)
++		goto out_restore;
++
++	ret = -ETIMEDOUT;
++	deadline = jiffies + msecs_to_jiffies(100);
++	do {
++		mask = zx279133_ppu_lab_stopped(eth);
++		for (i = 0; i < 8; i++)
++			if ((mask & BIT(i)) &&
++			    zx279133_ppu_lab_me_pc(eth, i) == hook->pc) {
++				me = i;
++				break;
++			}
++		if (me < 8)
++			break;
++		usleep_range(50, 100);
++	} while (time_before(jiffies, deadline));
++	if (me >= 8)
++		goto out_restore;
++	t0 = ktime_get();
++	/* No other ME may trap while this one is stepped. */
++	ret = zx279133_ppu_hash_write(eth, hook->pc & ~3U, original);
++	if (ret)
++		goto out_restore;
++	patched = false;
++	ret = 0;
++
++	zx279133_ppu_lab_ctx_read(eth, me, t->ctx);
++	zx279133_ppu_lab_append(lab, "trace hook=%u entry=%u me=%u dbg=%u ctx",
++				hook->pc, entry, me, dbg);
++	for (i = 0; i < ZX279133_PPU_LAB_CTX_WORDS; i++)
++		zx279133_ppu_lab_append(lab, " %08x", t->ctx[i]);
++	zx279133_ppu_lab_append(lab, "\n");
++
++	pc = hook->pc;
++	word = entry ? zx279133_ppu_lab_jmp(entry, hook->pc) : hook->orig;
++	for (step = 0; step < nsteps; step++) {
++		memcpy(t->prev, t->ctx, sizeof(t->prev));
++		zx279133_ppu_lab_inject(eth, word);
++		writel(BIT(me), eth->pps_base + 0x900c4);
++		new_pc = pc;
++		for (i = 0; i < 200; i++) {
++			udelay(1);
++			if ((zx279133_ppu_lab_stopped(eth) & BIT(me)) &&
++			    (new_pc = zx279133_ppu_lab_me_pc(eth, me)) != pc)
++				break;
++		}
++		if (!(zx279133_ppu_lab_stopped(eth) & BIT(me))) {
++			stop = "running";	/* the ME left the debugger */
++			break;
++		}
++		if (new_pc == pc) {
++			stop = "no-step";
++			break;
++		}
++		zx279133_ppu_lab_ctx_read(eth, me, t->ctx);
++		zx279133_ppu_lab_append(lab, "s=%u pc=%u w=%016llx next=%u", step,
++					pc, word, new_pc);
++		for (i = 0; i < ZX279133_PPU_LAB_CTX_WORDS; i++)
++			if (t->ctx[i] != t->prev[i])
++				zx279133_ppu_lab_append(lab, " c%u=%08x", i,
++							t->ctx[i]);
++		zx279133_ppu_lab_append(lab, "\n");
++		done++;
++		pc = new_pc;
++		if (zx279133_ppu_lab_word_at(eth, pc, &next_word)) {
++			stop = "read";
++			break;
++		}
++		if (next_word == ZX279133_PPU_LAB_TRAP) {
++			stop = "trap";
++			break;
++		}
++		word = next_word;
++	}
++
++out_restore:
++	if (patched) {
++		err = zx279133_ppu_hash_write(eth, hook->pc & ~3U, original);
++		if (err && !ret)
++			ret = err;
++	}
++	/* The traced ME and any late arrival continue from where they stopped;
++	 * an ME parked on a lab trap goes back to the hook instead.
++	 */
++	resumed = zx279133_ppu_lab_resume_here(eth, hook->pc);
++	if (zx279133_ppu_lab_stopped(eth) && !ret)
++		ret = -EIO;
++out_mask:
++	if (dbg)
++		writel(dbg_saved, eth->pps_base + 0x80010);
++	writel((readl(eth->pps_base + 0x90008) & ~0xff) | (imask & 0xff),
++	       eth->pps_base + 0x90008);
++out_gate:
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	zx279133_ppu_lab_append(lab,
++		"end rc=%d me=%u steps=%u stop=%s resumed=%02x final=%02x us=%lld\n",
++		ret, me, done, stop, resumed,
++		zx279133_ppu_lab_stopped(eth),
++		t0 ? ktime_us_delta(ktime_get(), t0) : -1LL);
++	kfree(t);
++	return ret;
++}
++
++/* Read-only window over the PPU cluster control registers. */
++static int zx279133_ppu_lab_cmd_peek(struct zx279133_ppu_lab *lab, u32 off,
++				     u32 count)
++{
++	struct zx279133_eth *eth = lab->eth;
++	unsigned int i;
++	u32 gate;
++
++	if (off % 4 || off < 0x90000 || !count || count > 72 ||
++	    off + count * 4 > 0x90120)
++		return -ERANGE;
++	zx279133_ppu_lab_reset_result(lab);
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	for (i = 0; i < count; i++)
++		zx279133_ppu_lab_append(lab, "%s%05x=%08x",
++					!i ? "" : (i % 4 ? " " : "\n"),
++					off + i * 4,
++					readl(eth->pps_base + off + i * 4));
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	zx279133_ppu_lab_append(lab, "\n");
++	return 0;
++}
++
++static int zx279133_ppu_lab_cmd_clear(struct zx279133_ppu_lab *lab)
++{
++	struct zx279133_eth *eth = lab->eth;
++	u32 gate;
++	int ret;
++
++	if (lab->attached)
++		return -EBUSY;
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	ret = zx279133_ppu_lab_fill_traps(lab, ZX279133_PPU_LAB_FIRST_PC,
++					  ZX279133_PPU_LAB_LAST_PC, true);
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	lab->shadow_valid = !ret;
++	if (!ret)
++		zx279133_ppu_lab_set_result(lab, "cleared pc=%u-%u\n",
++					    ZX279133_PPU_LAB_FIRST_PC,
++					    ZX279133_PPU_LAB_LAST_PC);
++	return ret;
++}
++
++/* Give the region back to upstream: refill it with IDLE, as the Golden
++ * Reserve is left at boot.  A later clear is needed before any experiment.
++ */
++static int zx279133_ppu_lab_cmd_release(struct zx279133_ppu_lab *lab)
++{
++	static const u64 idle[4] = {
++		ZX279133_PPU_LAB_IDLE, ZX279133_PPU_LAB_IDLE,
++		ZX279133_PPU_LAB_IDLE, ZX279133_PPU_LAB_IDLE,
++	};
++	struct zx279133_eth *eth = lab->eth;
++	u32 gate, pc;
++	int ret = 0, err;
++
++	if (lab->attached)
++		return -EBUSY;
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	for (pc = ZX279133_PPU_LAB_FIRST_PC; pc <= ZX279133_PPU_LAB_LAST_PC;
++	     pc += 4) {
++		err = zx279133_ppu_hash_write(eth, pc, idle);
++		if (err && !ret)
++			ret = err;
++	}
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	lab->shadow_valid = false;
++	if (!ret)
++		zx279133_ppu_lab_set_result(lab, "released pc=%u-%u idle=%016llx\n",
++					    ZX279133_PPU_LAB_FIRST_PC,
++					    ZX279133_PPU_LAB_LAST_PC,
++					    ZX279133_PPU_LAB_IDLE);
++	return ret;
++}
++
++static void zx279133_ppu_lab_cmd_info(struct zx279133_ppu_lab *lab)
++{
++	struct zx279133_eth *eth = lab->eth;
++	unsigned int i;
++
++	zx279133_ppu_lab_set_result(lab,
++		"firmware_crc=%08x version=%08x.%08x abi=2\n"
++		"region=%u-%u program=%u-%u tramp=%u guard=%u-%u trap=%016llx\n"
++		"shadow_valid=%u attached=%d entry=%u lease_left_ms=%u imask_owned=%u\n"
++		"attaches=%u detaches=%u recovered=%u last_detach=%s:%d\n"
++		"hooks",
++		eth->ppu_firmware_crc32, eth->ppu_version_major,
++		eth->ppu_version_minor, ZX279133_PPU_LAB_FIRST_PC,
++		ZX279133_PPU_LAB_LAST_PC, ZX279133_PPU_LAB_FIRST_PC,
++		ZX279133_PPU_LAB_TRAMP_PC - 1, ZX279133_PPU_LAB_TRAMP_PC,
++		ZX279133_PPU_LAB_GUARD_PC, ZX279133_PPU_LAB_LAST_PC,
++		ZX279133_PPU_LAB_TRAP, lab->shadow_valid,
++		lab->attached ? lab->attached->pc : -1, lab->attach_entry,
++		lab->attached && time_before(jiffies, lab->lease_end) ?
++			jiffies_to_msecs(lab->lease_end - jiffies) : 0,
++		lab->imask_owned, lab->attaches, lab->detaches, lab->recovered,
++		lab->last_detach_reason ? lab->last_detach_reason : "none",
++		lab->last_detach_ret);
++	for (i = 0; i < ARRAY_SIZE(zx279133_ppu_lab_hooks); i++)
++		zx279133_ppu_lab_append(lab, " %u:%016llx:%s",
++					zx279133_ppu_lab_hooks[i].pc,
++					zx279133_ppu_lab_hooks[i].orig,
++					zx279133_ppu_lab_hooks[i].attach ?
++						"attach" : "run");
++	zx279133_ppu_lab_append(lab, "\n");
++}
++
++static ssize_t zx279133_ppu_lab_write(struct file *file,
++				     const char __user *user, size_t size,
++				     loff_t *ppos)
++{
++	struct zx279133_ppu_lab *lab = file->private_data;
++	struct zx279133_eth *eth = lab->eth;
++	const struct zx279133_ppu_lab_hook *hook;
++	char command[ZX279133_PPU_LAB_COMMAND_SIZE];
++	char operation[16];
++	unsigned long long w[4];
++	u32 a, b, c = 0, w32 = 0, resumed;
++	bool detailed = false;	/* result already describes a failure */
++	u64 block[4];
++	int ret;
++
++	if (size == 0 || size >= sizeof(command))
++		return -EINVAL;
++	if (copy_from_user(command, user, size))
++		return -EFAULT;
++	command[size] = '\0';
++	if (sscanf(command, "%15s", operation) != 1)
++		return -EINVAL;
++
++	mutex_lock(&lab->lock);
++	if (lab->dead) {
++		ret = -ENODEV;
++		goto out;
++	}
++	if (!strcmp(operation, "info")) {
++		zx279133_ppu_lab_cmd_info(lab);
++		ret = 0;
++	} else if (!strcmp(operation, "dump") &&
++		   sscanf(command, "%*s %u %u", &a, &b) == 2) {
++		ret = zx279133_ppu_lab_cmd_dump(lab, a, b);
++	} else if (!strcmp(operation, "regs") &&
++		   sscanf(command, "%*s %u", &a) == 1) {
++		ret = zx279133_ppu_lab_cmd_regs(lab, a);
++	} else if (!strcmp(operation, "resume") &&
++		   sscanf(command, "%*s %u", &a) == 1) {
++		ret = zx279133_ppu_lab_cmd_resume(lab, a);
++		detailed = true;
++	} else if (!strcmp(operation, "trace") &&
++		   sscanf(command, "%*s %u %u %u %u", &a, &b, &c, &w32) >= 2) {
++		hook = zx279133_ppu_lab_hook_find(a);
++		if (!hook) {
++			ret = -EOPNOTSUPP;
++			goto out;
++		}
++		ret = zx279133_ppu_lab_cmd_trace(lab, hook, b, c, w32);
++		detailed = true;
++	} else if (!strcmp(operation, "peek") &&
++		   sscanf(command, "%*s %x %u", &a, &b) == 2) {
++		ret = zx279133_ppu_lab_cmd_peek(lab, a, b);
++	} else if (!strcmp(operation, "release")) {
++		ret = zx279133_ppu_lab_cmd_release(lab);
++	} else if (!strcmp(operation, "clear")) {
++		ret = zx279133_ppu_lab_cmd_clear(lab);
++	} else if (!strcmp(operation, "wblock") &&
++		   sscanf(command, "%*s %u %llx %llx %llx %llx", &a, &w[0],
++			  &w[1], &w[2], &w[3]) == 5) {
++		block[0] = w[0];
++		block[1] = w[1];
++		block[2] = w[2];
++		block[3] = w[3];
++		ret = zx279133_ppu_lab_cmd_wblock(lab, a, block);
++	} else if (!strcmp(operation, "context") &&
++		   sscanf(command, "%*s %u", &a) == 1 && a < 8) {
++		struct zte_nppt_ppu_context context;
++
++		memset(&context, 0, sizeof(context));
++		context.key_rc = -ENODATA;
++		ret = eth->flow_offload ?
++			zte_nppt_ppu_context_get(eth->flow_offload, a,
++						 &context) : -ENODEV;
++		if (!ret) {
++			zx279133_ppu_lab_set_result(lab,
++				"me=%u pc=%u->%u stopped=%u->%u irq_mask=%08x\n",
++				a, context.pc_before, context.pc_after,
++				context.stopped_before, context.stopped_after,
++				context.interrupt_mask);
++			zx279133_ppu_lab_append_context(lab, &context);
++		}
++	} else if (!strcmp(operation, "run") &&
++		   sscanf(command, "%*s %u %u", &a, &b) == 2) {
++		struct zx279133_ppu_lab_run_result *res;
++
++		hook = zx279133_ppu_lab_hook_find(a);
++		if (!hook || b > U16_MAX) {
++			ret = -EOPNOTSUPP;
++			goto out;
++		}
++		res = kzalloc(sizeof(*res), GFP_KERNEL);
++		if (!res) {
++			ret = -ENOMEM;
++			goto out;
++		}
++		ret = zx279133_ppu_lab_run(lab, hook, b, res);
++		detailed = true;
++		zx279133_ppu_lab_set_result(lab,
++			"run rc=%d hook=%u entry=%u me=%u trap_pc=%u stage=%u "
++			"stopped=%02x->%02x final=%02x restored=%u resume=%u "
++			"mask=%u resumed=%02x swept=%u sweep_rc=%d\n",
++			ret, hook->pc, b, res->me, res->trap_pc,
++			res->context.stage, res->context.stopped_before,
++			res->context.stopped_after,
++			res->context.stopped_final,
++			res->context.restore_verified,
++			res->context.resume_verified,
++			res->context.mask_restored, res->resumed, res->swept,
++			res->sweep_ret);
++		if (res->context.captured)
++			zx279133_ppu_lab_append_context(lab, &res->context);
++		kfree(res);
++	} else if (!strcmp(operation, "attach") &&
++		   sscanf(command, "%*s %u %u %u", &a, &b, &c) == 3) {
++		hook = zx279133_ppu_lab_hook_find(a);
++		if (!hook || b > U16_MAX) {
++			ret = -EOPNOTSUPP;
++			goto out;
++		}
++		ret = zx279133_ppu_lab_attach_locked(lab, hook, b, c);
++		detailed = true;
++		zx279133_ppu_lab_set_result(lab,
++			"attach rc=%d hook=%u entry=%u lease_ms=%u\n",
++			ret, hook->pc, b, c);
++	} else if (!strcmp(operation, "renew") &&
++		   sscanf(command, "%*s %u", &a) == 1) {
++		if (!lab->attached) {
++			ret = -ENODATA;
++		} else if (!a || a > ZX279133_PPU_LAB_LEASE_MAX_MS) {
++			ret = -EINVAL;
++		} else {
++			lab->lease_end = jiffies + msecs_to_jiffies(a);
++			ret = 0;
++			zx279133_ppu_lab_set_result(lab, "renew lease_ms=%u\n",
++						    a);
++		}
++	} else if (!strcmp(operation, "detach")) {
++		ret = zx279133_ppu_lab_detach_locked(lab, "user", &resumed);
++		detailed = true;
++		zx279133_ppu_lab_set_result(lab,
++			"detach rc=%d resumed=%02x recovered=%u\n", ret,
++			resumed, lab->recovered);
++	} else {
++		ret = -EINVAL;
++	}
++out:
++	if (ret && !detailed)
++		zx279133_ppu_lab_set_result(lab, "error op=%s rc=%d\n",
++					    operation, ret);
++	mutex_unlock(&lab->lock);
++	return ret ? ret : size;
++}
++
++static const struct file_operations zx279133_ppu_lab_fops = {
++	.owner = THIS_MODULE,
++	.open = simple_open,
++	.read = zx279133_ppu_lab_read,
++	.write = zx279133_ppu_lab_write,
++};
++
++static void zx279133_ppu_lab_teardown(void *data)
++{
++	struct zx279133_ppu_lab *lab = data;
++	u32 resumed;
++
++	mutex_lock(&lab->lock);
++	lab->dead = true;
++	mutex_unlock(&lab->lock);
++	cancel_delayed_work_sync(&lab->watchdog);
++	mutex_lock(&lab->lock);
++	if (lab->attached)
++		zx279133_ppu_lab_detach_locked(lab, "teardown", &resumed);
++	mutex_unlock(&lab->lock);
++}
++
++int zx279133_ppu_lab_debugfs_init(struct zx279133_eth *eth)
++{
++	struct zx279133_ppu_lab *lab;
++	struct dentry *dentry;
++	int ret;
++
++	lab = devm_kzalloc(eth->dev, sizeof(*lab), GFP_KERNEL);
++	if (!lab)
++		return -ENOMEM;
++	lab->result = devm_kzalloc(eth->dev, ZX279133_PPU_LAB_RESULT_SIZE,
++				   GFP_KERNEL);
++	if (!lab->result)
++		return -ENOMEM;
++	lab->eth = eth;
++	mutex_init(&lab->lock);
++	INIT_DELAYED_WORK(&lab->watchdog, zx279133_ppu_lab_watchdog);
++	zx279133_ppu_lab_set_result(lab,
++		"ready abi=2: info|dump|regs|peek|clear|release|wblock|context|run|attach|renew|detach|resume|trace\n");
++	/* Registered first so it runs after the debugfs file is removed. */
++	ret = devm_add_action_or_reset(eth->dev, zx279133_ppu_lab_teardown,
++				       lab);
++	if (ret)
++		return ret;
++	dentry = debugfs_create_file("zx279133-ppu-lab", 0600, NULL, lab,
++				     &zx279133_ppu_lab_fops);
++	return devm_add_action_or_reset(eth->dev,
++					zx279133_wanid_debugfs_remove, dentry);
++}
++#endif
++
+ /* np.ko ppu_get_key_mem: 3 debug groups, current thread bank from
+  * cluster word 0x24032. Command/data descriptors are .data+0xe080 rows
+  * 17..21; PPS addresses here are bytes, not the OEM word indices.

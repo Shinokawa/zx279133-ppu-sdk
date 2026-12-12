@@ -1,0 +1,6 @@
+.program examples/ppuc/loops.c
+.pool r20,r21,r22,r23,r24
+.hook 935
+.packet 4500000000000000001100000000000000000000000000000000000000000000
+.expect action=trap
+.expect r22=2

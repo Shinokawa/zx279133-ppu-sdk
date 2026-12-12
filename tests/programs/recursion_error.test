@@ -1,0 +1,3 @@
+.program examples/ppuc/recursion_error.c
+.pool r20,r21,r22
+.expect error=recursive inline function 'recurse' is not supported

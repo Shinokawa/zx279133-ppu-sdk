@@ -1,0 +1,1181 @@
+{
+ "schema": 2,
+ "description": "PPU metadata words META[0x1800..0x18f8] (8-byte stride) as used by the community microcode (mcode_intel.bin, CRC32 0xef1d7647). readers/writers are static PCs of LD_META/ST_META in the microcode file; fields come from upstream driver source, single-step traces, or inference, as labelled by confidence. Check write_risk before storing to any field.",
+ "confidence_labels": {
+  "source-supported": "Named or directly used by upstream driver source; not a new hardware verification.",
+  "trace-supported": "Value observed in single-step traces on hardware; the meaning is interpreted from those values.",
+  "source-and-trace-supported": "Source use plus existing trace correlation; still not a new hardware verification.",
+  "inferred": "Interpretation from static code, values, or OEM names; may be wrong.",
+  "hardware-verified": "Confirmed by a controlled hardware experiment."
+ },
+ "offsets": [
+  {
+   "offset": "0x1800",
+   "readers": [
+    5255
+   ],
+   "writers": [
+    172,
+    179,
+    194,
+    199,
+    226,
+    233,
+    248,
+    263,
+    278,
+    285,
+    295,
+    437,
+    538,
+    690,
+    697,
+    712,
+    717,
+    744,
+    751,
+    766,
+    781,
+    796,
+    803,
+    813,
+    985,
+    1026,
+    1141,
+    1296,
+    1302,
+    2127,
+    2145,
+    3007,
+    3019,
+    3021,
+    3032,
+    3035,
+    3107,
+    3226,
+    3359,
+    3362,
+    3365,
+    3432,
+    3502,
+    3509,
+    3523,
+    3528,
+    3555,
+    3562,
+    3577,
+    3671,
+    3712,
+    3721,
+    3735,
+    3737,
+    3743,
+    3758,
+    3762,
+    3791,
+    3812,
+    3893,
+    3922,
+    4002,
+    4031,
+    4560,
+    4591,
+    4879,
+    4993,
+    5000,
+    5200,
+    5267
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Unknown control word with many static writes; do not overwrite."
+   }
+  },
+  {
+   "offset": "0x1808",
+   "readers": [],
+   "writers": [
+    286,
+    293,
+    453,
+    454,
+    471,
+    472,
+    804,
+    811,
+    1001,
+    1002,
+    1018,
+    1019,
+    2102,
+    2134,
+    2153,
+    2178,
+    2654,
+    2683,
+    2777,
+    3578,
+    3581,
+    3687,
+    3688,
+    3704,
+    3705,
+    3722,
+    3751
+   ],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Unknown control word with many static writes; do not overwrite."
+   }
+  },
+  {
+   "offset": "0x1810",
+   "readers": [
+    124,
+    349,
+    366,
+    507,
+    627,
+    925,
+    1060,
+    1253,
+    1625,
+    1764,
+    1884,
+    2009,
+    2022,
+    2061,
+    2161,
+    2203,
+    2262,
+    2665,
+    2695,
+    2787,
+    3284,
+    3434,
+    3456,
+    3815,
+    3882,
+    3924,
+    3984,
+    4033,
+    4563,
+    4594,
+    4821,
+    5163,
+    5210,
+    5252
+   ],
+   "writers": [
+    173,
+    241,
+    242,
+    276,
+    358,
+    378,
+    439,
+    440,
+    691,
+    759,
+    760,
+    794,
+    934,
+    987,
+    988,
+    1297,
+    2016,
+    2128,
+    2146,
+    2168,
+    2212,
+    2273,
+    2655,
+    2675,
+    2684,
+    2707,
+    2778,
+    2797,
+    3020,
+    3022,
+    3036,
+    3108,
+    3233,
+    3441,
+    3503,
+    3569,
+    3570,
+    3673,
+    3674,
+    3723,
+    3736,
+    3738,
+    3752,
+    3763,
+    3771,
+    3811,
+    3822,
+    3890,
+    3921,
+    3931,
+    3999,
+    4030,
+    4040,
+    4559,
+    4574,
+    4590,
+    4605,
+    4994,
+    5169,
+    5201,
+    5214,
+    5264
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "15:7",
+     "name": "qid9",
+     "confidence": "source-supported",
+     "meaning": "Nine-bit hardware queue ID. Source sets 0x19a for IDM RX queue 7 and 0x1ab on another CPU path."
+    },
+    {
+     "bits": "30",
+     "name": "queue_control_bit30",
+     "confidence": "inferred",
+     "meaning": "Copied to a control bit at PC2067; exact meaning unknown."
+    },
+    {
+     "bits": "27:21",
+     "name": "queue_control_bits27_21",
+     "confidence": "inferred",
+     "meaning": "Copied to r18[6:0] at PC2068/1887; exact meaning unknown."
+    }
+   ],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Contains qid9. Invalid or wrong queue IDs can drop, misroute, or stall traffic; OEM static strings name illegal-qid and inqid-error drops."
+   },
+   "hardware_note": "On the routed hardware fast path, PC 934 writes the flow's queue ID into [15:7] just before hook PC 935 (hardware-verified)."
+  },
+  {
+   "offset": "0x1818",
+   "readers": [],
+   "writers": [
+    217,
+    277,
+    735,
+    795,
+    1335,
+    1344,
+    1355,
+    1375,
+    1411,
+    1434,
+    1497,
+    2823,
+    3228,
+    3418,
+    3547,
+    3903,
+    4839
+   ],
+   "upstream_runtime_programs_use": false,
+   "fields": [
+    {
+     "bits": "15:0",
+     "name": "destination_mac_hi16",
+     "confidence": "trace-supported",
+     "meaning": "High 16 bits of the observed Ethernet destination MAC; paired with 0x1820."
+    }
+   ],
+   "write_risk": {
+    "level": "high",
+    "reason": "Parsed destination MAC data; corruption can affect forwarding decisions."
+   }
+  },
+  {
+   "offset": "0x1820",
+   "readers": [],
+   "writers": [
+    207,
+    447,
+    461,
+    725,
+    995,
+    1009,
+    1345,
+    1363,
+    1419,
+    2026,
+    2106,
+    3109,
+    3537,
+    3681,
+    3695,
+    3727,
+    3772,
+    5202
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "31:0",
+     "name": "destination_mac_lo32",
+     "confidence": "trace-supported",
+     "meaning": "Low 32 bits of the observed Ethernet destination MAC; paired with 0x1818."
+    }
+   ],
+   "write_risk": {
+    "level": "high",
+    "reason": "Parsed destination MAC data; corruption can affect forwarding decisions."
+   }
+  },
+  {
+   "offset": "0x1828",
+   "readers": [
+    11,
+    348,
+    367,
+    546,
+    562,
+    924,
+    1804,
+    1924,
+    2062,
+    2202,
+    2218,
+    2261,
+    3276,
+    3433,
+    3457,
+    3814,
+    3839,
+    3881,
+    3923,
+    3934,
+    3983,
+    4032,
+    4059,
+    4074,
+    4294,
+    4562,
+    4593,
+    4617,
+    4652,
+    4677,
+    4963,
+    5162,
+    5211,
+    5253
+   ],
+   "writers": [
+    357,
+    379,
+    933,
+    2211,
+    2226,
+    2272,
+    3238,
+    3248,
+    3419,
+    3440,
+    3821,
+    3889,
+    3930,
+    3997,
+    4039,
+    4068,
+    4084,
+    4298,
+    4573,
+    4604,
+    4626,
+    4661,
+    5168,
+    5215,
+    5265
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "7:2",
+     "name": "out_port6",
+     "confidence": "source-supported",
+     "meaning": "Six-bit egress/output port. The OMCI RX trampoline writes 0x0f (CPU IDM RX)."
+    },
+    {
+     "bits": "8",
+     "name": "out_port_wifi_flag_candidate",
+     "confidence": "inferred",
+     "meaning": "Bit 8 is copied into a control word near the output-port field; OEM strings name out_port_is_wifi_flag, but the bit mapping is not proved."
+    }
+   ],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Contains out_port6. Wrong ports can redirect, loop, or send frames to the CPU/Wi-Fi/USB/PON path."
+   }
+  },
+  {
+   "offset": "0x1830",
+   "readers": [],
+   "writers": [
+    261,
+    779,
+    1221,
+    1660,
+    1718,
+    2047,
+    3113,
+    3243,
+    3252,
+    3420,
+    3774,
+    3869,
+    3953,
+    4011,
+    4050,
+    5203
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown control word with static writes; do not overwrite."
+   }
+  },
+  {
+   "offset": "0x1838",
+   "readers": [
+    10,
+    561,
+    1803,
+    2201,
+    2260,
+    3333,
+    4519,
+    4962,
+    5161
+   ],
+   "writers": [
+    262,
+    780,
+    2210,
+    2271,
+    3241,
+    3251,
+    3421,
+    5167
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "17",
+     "name": "omci_flag",
+     "confidence": "source-supported",
+     "meaning": "Source says this bit is preserved and maps to IDM RX descriptor word1 bit15."
+    },
+    {
+     "bits": "31:25",
+     "name": "ingress_flags_31_25",
+     "confidence": "inferred",
+     "meaning": "Copied to r17[22:16]; individual meanings unknown."
+    },
+    {
+     "bits": "24",
+     "name": "ingress_flag24",
+     "confidence": "inferred",
+     "meaning": "Copied to r10[2] and used for forwarding decisions; exact name unknown."
+    },
+    {
+     "bits": "23:22",
+     "name": "ingress_flags_23_22",
+     "confidence": "inferred",
+     "meaning": "Copied to r10[4:3]; exact names unknown."
+    },
+    {
+     "bits": "17:15",
+     "name": "ingress_flags_17_15",
+     "confidence": "inferred",
+     "meaning": "Copied to r10[7:5]; exact names unknown."
+    }
+   ],
+   "write_risk": {
+    "level": "high",
+    "reason": "Contains OMCI and ingress control flags; corruption can change descriptor flags and drop/punt behavior."
+   }
+  },
+  {
+   "offset": "0x1840",
+   "readers": [
+    350,
+    364,
+    550,
+    926,
+    2064,
+    2204,
+    2219,
+    2263,
+    3435,
+    3816,
+    3840,
+    3925,
+    3935,
+    3982,
+    4034,
+    4060,
+    4075,
+    4564,
+    4595,
+    4618,
+    4653,
+    4678,
+    4767,
+    4948,
+    5204,
+    5254
+   ],
+   "writers": [
+    359,
+    377,
+    935,
+    2018,
+    2170,
+    2213,
+    2227,
+    2274,
+    3114,
+    3442,
+    3775,
+    3823,
+    3932,
+    3998,
+    4041,
+    4069,
+    4085,
+    4575,
+    4606,
+    4627,
+    4662,
+    5209,
+    5266
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "31:18",
+     "name": "length14",
+     "confidence": "source-supported",
+     "meaning": "Fourteen-bit packet length. Observed 0x01880000 decodes to 98 bytes for an ICMP echo request."
+    }
+   ],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Contains length14. Corruption can truncate, overrun, or drop frames."
+   }
+  },
+  {
+   "offset": "0x1848",
+   "readers": [
+    1977,
+    4520
+   ],
+   "writers": [
+    3242,
+    3422
+   ],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Per-packet value with unknown semantics; do not overwrite."
+   }
+  },
+  {
+   "offset": "0x1850",
+   "readers": [
+    123,
+    506,
+    625,
+    1059,
+    1252,
+    1624,
+    1763,
+    1883,
+    1927,
+    2063,
+    2136,
+    2664,
+    2694,
+    2786,
+    2839,
+    3463,
+    4703,
+    4766,
+    4813,
+    4820,
+    4851,
+    4858,
+    4949
+   ],
+   "writers": [
+    2674,
+    2706,
+    2796,
+    3423,
+    3778,
+    4953
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "31:0",
+     "name": "parsed_packet_class",
+     "confidence": "trace-supported",
+     "meaning": "Traffic-dependent parsed L3/L4 class word. IPv4 UDP, TCP, ICMP, IPv6 and multicast have distinct observed values; subfield names are not established."
+    },
+    {
+     "bits": "23:22",
+     "name": "packet_class_23_22",
+     "confidence": "inferred",
+     "meaning": "Copied to r10[4:3] on multiple paths."
+    },
+    {
+     "bits": "17:15",
+     "name": "packet_class_17_15",
+     "confidence": "inferred",
+     "meaning": "Copied to r10[7:5] on multiple paths."
+    },
+    {
+     "bits": "7:1",
+     "name": "packet_class_7_1",
+     "confidence": "inferred",
+     "meaning": "Copied to r18[14:8]."
+    },
+    {
+     "bits": "0",
+     "name": "packet_class_bit0",
+     "confidence": "inferred",
+     "meaning": "Explicitly cleared on the PC4948-4953 path."
+    }
+   ],
+   "write_risk": {
+    "level": "high",
+    "reason": "Parsed L3/L4 class and control bits; corruption can alter queue, protocol, and forwarding decisions."
+   }
+  },
+  {
+   "offset": "0x1858",
+   "readers": [
+    5,
+    368,
+    556,
+    1978,
+    2010,
+    2036,
+    2162,
+    2693,
+    2803,
+    3899,
+    4679,
+    5182,
+    5189
+   ],
+   "writers": [
+    9,
+    380,
+    560,
+    2017,
+    2042,
+    2169,
+    2708,
+    2807,
+    3779
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "31:26",
+     "name": "in_port6",
+     "confidence": "source-supported",
+     "meaning": "Six-bit input port/vport. The XMAC0 trampoline replaces it with primary_hw_port; D-15 comments call it in_port=vport."
+    },
+    {
+     "bits": "15:0",
+     "name": "gem_id_candidate",
+     "confidence": "inferred",
+     "meaning": "Low 16 bits are the source of the OMCI GEM_ID copy to 0x1878; the 0x799 store variant may write only part of the word, so full-word semantics are not proved."
+    }
+   ],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Contains in_port6 and a GEM_ID source. Wrong values can change source-port, bridge, tunnel, and PON decisions and create loops."
+   }
+  },
+  {
+   "offset": "0x1860",
+   "readers": [
+    25,
+    30,
+    576,
+    581,
+    624,
+    1818,
+    1824,
+    1919,
+    2066,
+    2232,
+    3453,
+    3464,
+    3964,
+    4639,
+    4665,
+    4977
+   ],
+   "writers": [
+    5249,
+    5250
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "31",
+     "name": "hash_valid",
+     "confidence": "source-supported",
+     "meaning": "META3 hash-valid flag. IDM uses it with metadata[2] to set skb hash and as a checksum-valid hint on tunnel paths."
+    },
+    {
+     "bits": "30",
+     "name": "tun_hint",
+     "confidence": "source-supported",
+     "meaning": "META3 tunnel hint. D-04 sets it on a fake-IP match; IDM uses it to enter tunnel handling."
+    },
+    {
+     "bits": "29",
+     "name": "l3_unfrag",
+     "confidence": "source-supported",
+     "meaning": "META3 unfragmented-L3 hint used by route-FIB tunnel handling."
+    },
+    {
+     "bits": "28",
+     "name": "sqm_hint",
+     "confidence": "source-supported",
+     "meaning": "META3 SQM hint bit."
+    },
+    {
+     "bits": "12:0",
+     "name": "sqm_value13",
+     "confidence": "source-supported",
+     "meaning": "Thirteen-bit SQM value/mask payload; exact queue mapping is not documented in the inspected source."
+    },
+    {
+     "bits": "19:18",
+     "name": "meta3_class_19_18",
+     "confidence": "inferred",
+     "meaning": "Copied to r10[12:11] at PC626/2075; source calls PC626 a dirty meta[0x1860] access but does not name the bits."
+    },
+    {
+     "bits": "31:15",
+     "name": "usb_frame_signature",
+     "confidence": "source-supported",
+     "meaning": "Alternative signature: (word & 0xffff8000) == 0x55538000 marks a USB frame."
+    },
+    {
+     "bits": "31:6",
+     "name": "wifi_signature",
+     "confidence": "source-supported",
+     "meaning": "Alternative signature: (word & 0xffffffc0) == 0x57468000; low six bits carry the Wi-Fi source port."
+    }
+   ],
+   "write_risk": {
+    "level": "critical",
+    "reason": "META3 control flags can enable tunnel, RSS/checksum, SQM, USB, or Wi-Fi special handling and can redirect or drop traffic."
+   }
+  },
+  {
+   "offset": "0x1868",
+   "readers": [
+    31,
+    582,
+    1504,
+    1825,
+    1920,
+    3454,
+    3965,
+    4640,
+    4666
+   ],
+   "writers": [
+    3783,
+    5251
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "15:0",
+     "name": "outer_vlan_tag",
+     "confidence": "source-supported",
+     "meaning": "Early-path outer 802.1Q tag metadata; source copies it into SPR[3][15:0] for IPv6/4in6 VLAN handling. Low 12 bits are the VID when a tag is present."
+    },
+    {
+     "bits": "31:29",
+     "name": "vlan_control_31_29",
+     "confidence": "inferred",
+     "meaning": "Copied to r16[18:16] on the PC1504-1506 path; exact VLAN action meaning is not named."
+    },
+    {
+     "bits": "31:0",
+     "name": "rss_hash_after_rx_hash",
+     "confidence": "source-and-trace-supported",
+     "meaning": "Stage-dependent reuse: RX-hash programs store a 32-bit hash here, then set META3 bit31. IDM reads descriptor metadata[2] as the skb hash; the descriptor-index mapping is inferred."
+    }
+   ],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Stage-dependent outer-VLAN metadata and later RSS hash. Writing at the wrong stage can corrupt VLAN matching or RSS."
+   },
+   "hardware_note": "At PC 935 on routed VLAN traffic, bits [27:16] equalled the ingress VLAN ID (hardware-observed); later pipeline stages reuse the word for the RSS hash."
+  },
+  {
+   "offset": "0x1870",
+   "readers": [],
+   "writers": [
+    1518,
+    1530,
+    1554,
+    1604,
+    1610,
+    1891,
+    2250
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "31:0",
+     "name": "ipv4_destination_observed",
+     "confidence": "trace-supported",
+     "meaning": "Observed IPv4 destination address in network byte order at PC561 (c0a80101 = 192.168.1.1). Other protocol/path meanings are not established."
+    }
+   ],
+   "write_risk": {
+    "level": "high",
+    "reason": "Observed IPv4 destination field; corruption can affect routing/classification."
+   }
+  },
+  {
+   "offset": "0x1878",
+   "readers": [],
+   "writers": [
+    2214,
+    2215,
+    2275,
+    2276,
+    5170,
+    5171
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "31:0",
+     "name": "ipv4_source_observed",
+     "confidence": "trace-supported",
+     "meaning": "Observed IPv4 source address in network byte order at PC561 (c0a80103 = 192.168.1.3)."
+    },
+    {
+     "bits": "15:0",
+     "name": "gem_id_omci",
+     "confidence": "source-supported",
+     "meaning": "OMCI RX trampoline copies the low-16-bit GEM_ID from 0x1858 using the 0x799 store variant. This is a path-dependent reuse, not a universal word definition."
+    }
+   ],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Observed IPv4 source field and path-dependent GEM_ID target; wrong values can misroute PON/OMCI traffic."
+   }
+  },
+  {
+   "offset": "0x1880",
+   "readers": [
+    1500,
+    2065
+   ],
+   "writers": [],
+   "upstream_runtime_programs_use": true,
+   "fields": [
+    {
+     "bits": "31:0",
+     "name": "l3_l4_summary_flags",
+     "confidence": "trace-supported",
+     "meaning": "Traffic-dependent summary word: observed 0x00400010 for IPv4 unicast, 0x00400012 for IPv6, and 0x00010010 for multicast. Exact subfield names are unknown."
+    },
+    {
+     "bits": "15:13",
+     "name": "summary_bits_15_13",
+     "confidence": "inferred",
+     "meaning": "Copied to r16[18:16] at PC1502."
+    },
+    {
+     "bits": "29:28",
+     "name": "summary_bits_29_28",
+     "confidence": "inferred",
+     "meaning": "Copied to r10[14:13] at PC2074."
+    }
+   ],
+   "write_risk": {
+    "level": "high",
+    "reason": "L3/L4 summary flags with unknown subfields; corruption can alter protocol handling."
+   }
+  },
+  {
+   "offset": "0x1888",
+   "readers": [
+    1901,
+    2666,
+    2696,
+    2788
+   ],
+   "writers": [
+    2676,
+    2709,
+    2798
+   ],
+   "upstream_runtime_programs_use": false,
+   "fields": [
+    {
+     "bits": "31:0",
+     "name": "protocol_class_word",
+     "confidence": "trace-supported",
+     "meaning": "Traffic-dependent protocol/class word: observed 0x2a241800 for IPv4 UDP, 0x00241800 for TCP, 0x00001800 for ARP/ICMP/IPv6, and 0 for multicast. Exact bit meanings are unknown."
+    }
+   ],
+   "write_risk": {
+    "level": "high",
+    "reason": "Protocol/class word with unknown subfields; corruption can alter queue and forwarding behavior."
+   }
+  },
+  {
+   "offset": "0x1890",
+   "readers": [
+    3300
+   ],
+   "writers": [],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown metadata; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x1898",
+   "readers": [],
+   "writers": [],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown metadata; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x18a0",
+   "readers": [
+    3301
+   ],
+   "writers": [],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown metadata; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x18a8",
+   "readers": [],
+   "writers": [
+    2650,
+    2764
+   ],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown metadata with static writes; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x18b0",
+   "readers": [],
+   "writers": [],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown metadata; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x18b8",
+   "readers": [
+    29,
+    554,
+    580,
+    1822,
+    1918,
+    2058,
+    3270,
+    3865,
+    3878,
+    4676,
+    4713
+   ],
+   "writers": [
+    2040,
+    2715,
+    2804,
+    4810
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Constant observed value but unknown semantics; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x18c0",
+   "readers": [
+    1209,
+    1706,
+    1721
+   ],
+   "writers": [],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown control/meter-like word; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x18c8",
+   "readers": [
+    1707
+   ],
+   "writers": [
+    2041,
+    2716,
+    2806,
+    3390,
+    4811
+   ],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown control/meter-like word; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x18d0",
+   "readers": [],
+   "writers": [],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown metadata; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x18d8",
+   "readers": [
+    1926,
+    2059,
+    4717
+   ],
+   "writers": [
+    2229,
+    2257,
+    3391
+   ],
+   "upstream_runtime_programs_use": true,
+   "fields": [],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Cleared on Wi-Fi punt paths and read on classification paths; semantics are not established. Treat clears as writes."
+   }
+  },
+  {
+   "offset": "0x18e0",
+   "readers": [
+    4805
+   ],
+   "writers": [
+    4806
+   ],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Has clear-like 0x0408 accesses and unknown semantics; treat clears as writes."
+   }
+  },
+  {
+   "offset": "0x18e8",
+   "readers": [],
+   "writers": [],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown metadata with static writes; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x18f0",
+   "readers": [],
+   "writers": [],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "high",
+    "reason": "Unknown metadata with static writes; default deny for writes."
+   }
+  },
+  {
+   "offset": "0x18f8",
+   "readers": [
+    1982
+   ],
+   "writers": [
+    478,
+    1031,
+    1105,
+    1797,
+    2051,
+    2119,
+    3077,
+    3129,
+    3186,
+    3196,
+    3259,
+    3268,
+    3873,
+    3959,
+    4015,
+    4056
+   ],
+   "upstream_runtime_programs_use": false,
+   "fields": [],
+   "write_risk": {
+    "level": "critical",
+    "reason": "Unknown metadata with many static writes; default deny for writes."
+   }
+  }
+ ]
+}

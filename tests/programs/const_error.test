@@ -1,0 +1,2 @@
+.program examples/ppuc/const_error.c
+.expect error=cannot assign to const variable 'value'

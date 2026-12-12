@@ -1,0 +1,5 @@
+.program examples/ppuc/switch.c
+.pool r20
+.hook 935
+.packet 4500000000000000001100000000000000000000000000000000000000000000
+.expect action=trap

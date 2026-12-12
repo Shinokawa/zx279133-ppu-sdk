@@ -1,0 +1,1 @@
+error: line 9: PC 7621: backward branch target 7619 is not forward-only; use '--allow-backward' only for deliberate loop tests

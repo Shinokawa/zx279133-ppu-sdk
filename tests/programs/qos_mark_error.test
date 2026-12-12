@@ -1,0 +1,3 @@
+.program examples/ppuc/qos_mark.c
+.pool r20
+.expect error=only set_l2_tci(expression) packet stores are supported

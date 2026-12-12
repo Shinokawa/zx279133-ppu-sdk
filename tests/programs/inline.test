@@ -1,0 +1,4 @@
+.program examples/ppuc/inline.c
+.pool r20,r21,r22,r23
+.expect action=ret_hook
+.expect r20=42

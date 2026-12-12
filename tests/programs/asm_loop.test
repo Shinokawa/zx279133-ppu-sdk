@@ -1,0 +1,4 @@
+.program examples/asm/loop.asm
+.hook 935
+.expect action=ret_hook
+.expect r20=0

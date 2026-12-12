@@ -1,0 +1,2 @@
+.program tests/regress/intrinsic_bad_arg.c
+.expect error=expected expression

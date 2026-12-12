@@ -1,0 +1,635 @@
+Subject: [PATCH] net: zte: persistent PPU user slot (deployed builds)
+--- a/drivers/net/ethernet/zte/zx279133-np.c
++++ b/drivers/net/ethernet/zte/zx279133-np.c
+@@ -19,6 +19,7 @@
+ #include <linux/module.h>
+ #include <linux/regmap.h>
+ #include <linux/seq_file.h>
++#include <linux/string.h>
+ #include <linux/unaligned.h>
+ #include <linux/zte_nppt_woe.h>
+ 
+@@ -2030,7 +2031,607 @@
+ 					l2_dentry);
+ }
+ #endif
++
++/* Persistent PPU user slot.  The lab debugfs interface is intentionally not
++ * required; deployed images use this standalone loader.
++ */
++#define ZX279133_PPU_USER_FIRST_PC	7616U
++#define ZX279133_PPU_USER_LAST_PC	8191U
++#define ZX279133_PPU_USER_GUARD_PC	(ZX279133_PPU_USER_LAST_PC - 3U)
++#define ZX279133_PPU_USER_TRAMP_PC	(ZX279133_PPU_USER_GUARD_PC - 4U)
++#define ZX279133_PPU_USER_WORDS	(ZX279133_PPU_USER_LAST_PC - \
++					 ZX279133_PPU_USER_FIRST_PC + 1U)
++#define ZX279133_PPU_USER_TRAP		0x0080000017d80000ULL
++#define ZX279133_PPU_USER_IDLE		0x0018000000000040ULL
++#define ZX279133_PPU_USER_FW_CRC		0xef1d7647U
++#define ZX279133_PPU_USER_WORD_MASK	GENMASK_ULL(58, 0)
++#define ZX279133_PPU_USER_FILE_VERSION	1U
++#define ZX279133_PPU_USER_HEADER_SIZE	24U
++#define ZX279133_PPU_USER_POLL_MS	100U
++#define ZX279133_PPU_USER_RESUME_MS	60U
++
++static int zx279133_ppu_hash_write(struct zx279133_eth *eth, u32 pc,
++				   const u64 *inst);
++static int zx279133_ppu_instruction_read(struct zx279133_eth *eth, u16 pc,
++					 u64 block[4]);
++static int zx279133_ppu_user_control_set(const char *val,
++					 const struct kernel_param *kp);
++
++static_assert(ZX279133_PPU_USER_FIRST_PC % 4 == 0);
++static_assert((ZX279133_PPU_USER_LAST_PC + 1) % 4 == 0);
++static_assert(ZX279133_PPU_USER_TRAMP_PC >= ZX279133_PPU_USER_FIRST_PC + 4);
++static_assert(ZX279133_PPU_USER_LAST_PC < 16384U);
++#if !defined(ZX279133_PPU_GOLDEN_RESERVE_PC) || !defined(ZX279133_PPU_CBR_TARGET_LIMIT)
++#error "PPU user slot needs the upstream v2.0 PPU slot layout"
++#endif
++static_assert(ZX279133_PPU_USER_FIRST_PC >= ZX279133_PPU_GOLDEN_RESERVE_PC);
++static_assert(ZX279133_PPU_USER_LAST_PC < ZX279133_PPU_CBR_TARGET_LIMIT);
++
++struct zx279133_ppu_user_hook {
++	u16 pc;
++	u64 orig;
++};
++
++static const struct zx279133_ppu_user_hook zx279133_ppu_user_hooks[] = {
++	{ 10, 0x0701000018380523ULL },
++	{ 561, 0x0701000018380523ULL },
++	{ 935, 0x040000280000041bULL },
++};
++
++struct zx279133_ppu_user_slot {
++	struct zx279133_eth *eth;
++	struct mutex lock;
++	struct delayed_work watchdog;
++	const struct zx279133_ppu_user_hook *hook;
++	u16 entry;
++	bool active;
++	bool needs_restore;
++	bool dead;
++	char reason[48];
++};
++
++static struct zx279133_ppu_user_slot zx279133_ppu_user;
++static char *zx279133_ppu_user_control;
++module_param_call(ppu_user, zx279133_ppu_user_control_set, param_get_charp,
++		   &zx279133_ppu_user_control, 0644);
++MODULE_PARM_DESC(ppu_user, "Write load or unload to control the persistent PPU user slot");
++static bool zx279133_ppu_user_disabled;
++module_param_named(ppu_user_disable, zx279133_ppu_user_disabled, bool, 0444);
++MODULE_PARM_DESC(ppu_user_disable, "Disable the persistent PPU user slot (recovery path)");
++static char zx279133_ppu_user_state[64] = "none";
++module_param_string(ppu_user_state, zx279133_ppu_user_state,
++		    sizeof(zx279133_ppu_user_state), 0444);
++MODULE_PARM_DESC(ppu_user_state, "Read-only PPU user slot state: none, active, failed:reason, or disabled");
++
++static int zx279133_ppu_user_load(struct zx279133_eth *eth, bool quiet);
++static int zx279133_ppu_user_unload(struct zx279133_eth *eth);
++
++static void zx279133_ppu_user_state_set(const char *reason)
++{
++	if (reason)
++		snprintf(zx279133_ppu_user_state,
++			 sizeof(zx279133_ppu_user_state), "failed:%s", reason);
++	else
++		strscpy(zx279133_ppu_user_state, "none",
++			sizeof(zx279133_ppu_user_state));
++}
+ 
++static const struct zx279133_ppu_user_hook *
++zx279133_ppu_user_hook_find(u16 pc)
++{
++	unsigned int i;
++
++	for (i = 0; i < ARRAY_SIZE(zx279133_ppu_user_hooks); i++)
++		if (zx279133_ppu_user_hooks[i].pc == pc)
++			return &zx279133_ppu_user_hooks[i];
++	return NULL;
++}
++
++static u32 zx279133_ppu_user_stopped(struct zx279133_eth *eth)
++{
++	return readl(eth->pps_base + 0x90004) & 0xff;
++}
++
++static u32 zx279133_ppu_user_me_pc(struct zx279133_eth *eth, unsigned int me)
++{
++	return readl(eth->pps_base + 0x90100 + me * 4) & 0xffff;
++}
++
++static bool zx279133_ppu_user_in_region(u32 pc)
++{
++	return pc >= ZX279133_PPU_USER_FIRST_PC &&
++	       pc <= ZX279133_PPU_USER_LAST_PC;
++}
++
++static u64 zx279133_ppu_user_jmp(u16 target, u16 cur)
++{
++	return 0x0108000000000520ULL | ((u64)(cur + 1) << 31) |
++	       ((u64)target << 15);
++}
++
++/* Callers hold np_ind_lock and the PPU core clock gate. */
++static int zx279133_ppu_user_write_block(struct zx279133_eth *eth, u32 pc,
++					 const u64 block[4])
++{
++	u64 check[4];
++	int ret, pass;
++
++	for (pass = 0; pass < 3; pass++) {
++		ret = zx279133_ppu_hash_write(eth, pc, block);
++		if (ret)
++			continue;
++		ret = zx279133_ppu_instruction_read(eth, pc, check);
++		if (!ret && !memcmp(check, block, sizeof(check)))
++			return 0;
++	}
++	return ret ? ret : -EIO;
++}
++
++static int zx279133_ppu_user_fill(struct zx279133_eth *eth, u32 first, u32 last,
++				  u64 word)
++{
++	u64 block[4] = { word, word, word, word };
++	u32 pc;
++	int ret = 0;
++
++	for (pc = first; pc <= last; pc += 4) {
++		ret = zx279133_ppu_user_write_block(eth, pc, block);
++		if (ret)
++			break;
++	}
++	return ret;
++}
++
++static int zx279133_ppu_user_restore_hook(struct zx279133_eth *eth,
++					  const struct zx279133_ppu_user_hook *hook,
++					  u64 expect)
++{
++	u64 block[4];
++	int ret;
++
++	ret = zx279133_ppu_instruction_read(eth, hook->pc & ~3U, block);
++	if (ret)
++		return ret;
++	if (block[hook->pc & 3U] == hook->orig)
++		return 0;
++	/* Never overwrite a hook word that this slot did not write. */
++	if (block[hook->pc & 3U] != expect)
++		return -EBUSY;
++	block[hook->pc & 3U] = hook->orig;
++	return zx279133_ppu_user_write_block(eth, hook->pc & ~3U, block);
++}
++
++static u32 zx279133_ppu_user_resume(struct zx279133_eth *eth, u16 hook_pc)
++{
++	unsigned long deadline = jiffies +
++				 msecs_to_jiffies(ZX279133_PPU_USER_RESUME_MS);
++	unsigned int me, quiet = 0;
++	u32 mask, pc, resumed = 0;
++
++	do {
++		bool any = false;
++
++		mask = zx279133_ppu_user_stopped(eth);
++		for (me = 0; me < 8; me++) {
++			u64 jmp;
++
++			if (!(mask & BIT(me)))
++				continue;
++			pc = zx279133_ppu_user_me_pc(eth, me);
++			if (!zx279133_ppu_user_in_region(pc))
++				continue;
++			jmp = zx279133_ppu_user_jmp(hook_pc, pc);
++			writel(lower_32_bits(jmp), eth->pps_base + 0x900cc);
++			writel(upper_32_bits(jmp), eth->pps_base + 0x900d0);
++			writel(BIT(me), eth->pps_base + 0x900c0);
++			resumed |= BIT(me);
++			any = true;
++		}
++		quiet = any ? 0 : quiet + 1;
++		if (quiet >= 4)
++			break;
++		usleep_range(500, 600);
++	} while (time_before(jiffies, deadline));
++	return resumed;
++}
++
++/* Callers hold slot->lock, np_ind_lock, and the PPU core clock gate. */
++/*
++ * Returns 0 on success, -EBUSY if the hook word now belongs to someone else
++ * (hook and region are left untouched), -ESTALE if the hook could not be
++ * restored (retry later), or -EIO if only the region refill failed.
++ */
++static int zx279133_ppu_user_restore_locked(struct zx279133_eth *eth,
++					    const struct zx279133_ppu_user_hook *hook,
++					    u16 entry)
++{
++	u32 imask;
++	int ret;
++
++	imask = readl(eth->pps_base + 0x90008);
++	writel(imask & ~0xff, eth->pps_base + 0x90008);
++	ret = zx279133_ppu_user_restore_hook(eth, hook,
++					     zx279133_ppu_user_jmp(entry, hook->pc));
++	if (ret) {
++		writel(imask, eth->pps_base + 0x90008);
++		return ret == -EBUSY ? -EBUSY : -ESTALE;
++	}
++	usleep_range(1000, 1100);
++	zx279133_ppu_user_resume(eth, hook->pc);
++	ret = zx279133_ppu_user_fill(eth, ZX279133_PPU_USER_FIRST_PC,
++				     ZX279133_PPU_USER_LAST_PC,
++				     ZX279133_PPU_USER_IDLE);
++	writel(imask, eth->pps_base + 0x90008);
++	return ret ? -EIO : 0;
++}
++
++static int zx279133_ppu_user_validate(struct zx279133_eth *eth,
++				      const u8 *data, size_t size,
++				      const struct zx279133_ppu_user_hook **hook,
++				      u16 *entry, u16 *first, u16 *count,
++				      const char **reason)
++{
++	static const u8 magic[8] = { 'Z', 'X', 'P', 'P', 'U', 'U', 'S', '1' };
++	u32 version, crc, checksum;
++	u16 words, i;
++
++	*reason = NULL;
++	if (size < ZX279133_PPU_USER_HEADER_SIZE + sizeof(u32)) {
++		*reason = "file too short";
++		return -EINVAL;
++	}
++	if (memcmp(data, magic, sizeof(magic))) {
++		*reason = "bad magic";
++		return -EINVAL;
++	}
++	version = get_unaligned_be32(data + 8);
++	crc = get_unaligned_be32(data + 12);
++	*hook = NULL;
++	{
++		u16 pc = get_unaligned_be16(data + 16);
++
++		*hook = zx279133_ppu_user_hook_find(pc);
++		if (!*hook) {
++			*reason = "hook not allowed";
++			return -EINVAL;
++		}
++	}
++	*entry = get_unaligned_be16(data + 18);
++	*first = get_unaligned_be16(data + 20);
++	*count = get_unaligned_be16(data + 22);
++	words = *count;
++	if (version != ZX279133_PPU_USER_FILE_VERSION) {
++		*reason = "bad version";
++		return -EINVAL;
++	}
++	if (crc != READ_ONCE(eth->ppu_firmware_crc32)) {
++		*reason = "microcode CRC mismatch";
++		return -ESTALE;
++	}
++	if (!words || *first < ZX279133_PPU_USER_FIRST_PC ||
++	    *first >= ZX279133_PPU_USER_TRAMP_PC ||
++	    words > ZX279133_PPU_USER_TRAMP_PC - *first ||
++	    *entry < *first || *entry >= *first + words) {
++		*reason = "PC range invalid";
++		return -EINVAL;
++	}
++	if (size != ZX279133_PPU_USER_HEADER_SIZE + words * sizeof(u64) +
++		    sizeof(u32)) {
++		*reason = "size mismatch";
++		return -EINVAL;
++	}
++	checksum = get_unaligned_be32(data + size - sizeof(u32));
++	if (checksum != (crc32_le(~0U, data, size - sizeof(u32)) ^ ~0U)) {
++		*reason = "checksum mismatch";
++		return -EINVAL;
++	}
++	for (i = 0; i < words; i++) {
++		u64 word = get_unaligned_be64(data + ZX279133_PPU_USER_HEADER_SIZE +
++					      i * sizeof(u64));
++
++		if (word & ~ZX279133_PPU_USER_WORD_MASK) {
++			*reason = "word exceeds 59 bits";
++			return -EINVAL;
++		}
++		if (word == ZX279133_PPU_USER_TRAP) {
++			*reason = "trap word not allowed";
++			return -EINVAL;
++		}
++	}
++	return 0;
++}
++
++static int zx279133_ppu_user_load(struct zx279133_eth *eth, bool quiet)
++{
++	const struct firmware *fw = NULL;
++	const struct zx279133_ppu_user_hook *hook;
++	u64 original[4], block[4], tramp[4];
++	u16 entry, first, count, i;
++	u32 gate, pc;
++	const char *reason = NULL;
++	bool touched = false;
++	int ret;
++
++	if (zx279133_ppu_user_disabled) {
++		strscpy(zx279133_ppu_user_state, "disabled",
++			sizeof(zx279133_ppu_user_state));
++		return -EPERM;
++	}
++	mutex_lock(&zx279133_ppu_user.lock);
++	if (zx279133_ppu_user.active) {
++		ret = 0;
++		goto out;
++	}
++	ret = request_firmware(&fw, "zx279133-ppu-user.bin", eth->dev);
++	if (ret) {
++		if (ret == -ENOENT && quiet) {
++			ret = 0;
++			goto out;
++		}
++		reason = "firmware missing";
++		goto failed;
++	}
++	ret = zx279133_ppu_user_validate(eth, fw->data, fw->size, &hook,
++					 &entry, &first, &count, &reason);
++	if (ret)
++		goto failed;
++
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	if (zx279133_ppu_user_stopped(eth)) {
++		ret = -EBUSY;
++		reason = "ME already stopped";
++		goto out_gate;
++	}
++	ret = zx279133_ppu_instruction_read(eth, hook->pc & ~3U, original);
++	if (ret) {
++		reason = "hook read failed";
++		goto out_gate;
++	}
++	if (original[hook->pc & 3U] != hook->orig) {
++		ret = -ESTALE;
++		reason = "hook word changed";
++		goto out_gate;
++	}
++	touched = true;
++	ret = zx279133_ppu_user_fill(eth, ZX279133_PPU_USER_FIRST_PC,
++				      ZX279133_PPU_USER_LAST_PC,
++				      ZX279133_PPU_USER_IDLE);
++	if (ret) {
++		reason = "region clear failed";
++		goto out_gate;
++	}
++	for (pc = first & ~3U; pc <= first + count - 1; pc += 4) {
++		for (i = 0; i < 4; i++)
++			block[i] = ZX279133_PPU_USER_IDLE;
++		for (i = 0; i < count; i++) {
++			u16 at = first + i;
++
++			if ((at & ~3U) == pc)
++				block[at & 3U] = get_unaligned_be64(
++					fw->data + ZX279133_PPU_USER_HEADER_SIZE +
++					i * sizeof(u64));
++		}
++		ret = zx279133_ppu_user_write_block(eth, pc, block);
++		if (ret) {
++			reason = "program write failed";
++			goto out_gate;
++		}
++	}
++	tramp[0] = hook->orig;
++	tramp[1] = zx279133_ppu_user_jmp(hook->pc + 1,
++					 ZX279133_PPU_USER_TRAMP_PC + 1);
++	tramp[2] = ZX279133_PPU_USER_TRAP;
++	tramp[3] = ZX279133_PPU_USER_TRAP;
++	ret = zx279133_ppu_user_write_block(eth, ZX279133_PPU_USER_TRAMP_PC,
++					    tramp);
++	if (!ret)
++		ret = zx279133_ppu_user_fill(eth, ZX279133_PPU_USER_GUARD_PC,
++					      ZX279133_PPU_USER_LAST_PC,
++					      ZX279133_PPU_USER_TRAP);
++	if (ret) {
++		reason = "trampoline write failed";
++		goto out_gate;
++	}
++	memcpy(block, original, sizeof(block));
++	block[hook->pc & 3U] = zx279133_ppu_user_jmp(entry, hook->pc);
++	ret = zx279133_ppu_user_write_block(eth, hook->pc & ~3U, block);
++	if (ret) {
++		reason = "hook patch failed";
++		goto out_gate;
++	}
++	zx279133_ppu_user.hook = hook;
++	zx279133_ppu_user.entry = entry;
++	zx279133_ppu_user.active = true;
++	zx279133_ppu_user.needs_restore = false;
++	strscpy(zx279133_ppu_user_state, "active",
++		sizeof(zx279133_ppu_user_state));
++	dev_info(eth->dev, "PPU user slot active: hook=%u entry=%u words=%u\n",
++		 hook->pc, entry, count);
++	mod_delayed_work(system_wq, &zx279133_ppu_user.watchdog,
++			 msecs_to_jiffies(ZX279133_PPU_USER_POLL_MS));
++	goto out_gate;
++
++out_gate:
++	if (ret && reason && touched) {
++		int restore_ret = zx279133_ppu_user_restore_locked(eth, hook,
++								   entry);
++
++		if (restore_ret == -ESTALE) {
++			zx279133_ppu_user.hook = hook;
++			zx279133_ppu_user.entry = entry;
++			zx279133_ppu_user.active = true;
++			zx279133_ppu_user.needs_restore = true;
++		}
++		snprintf(zx279133_ppu_user.reason, sizeof(zx279133_ppu_user.reason),
++			 "%s", reason);
++	}
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	if (ret)
++		goto failed;
++	ret = 0;
++	goto release_fw;
++
++failed:
++	zx279133_ppu_user_state_set(reason ? reason : "load failed");
++	snprintf(zx279133_ppu_user.reason, sizeof(zx279133_ppu_user.reason),
++		 "%s", reason ? reason : "load failed");
++	if (!quiet)
++		dev_warn(eth->dev, "PPU user load rejected: %s\n",
++			 zx279133_ppu_user.reason);
++	if (zx279133_ppu_user.active && zx279133_ppu_user.needs_restore)
++		mod_delayed_work(system_wq, &zx279133_ppu_user.watchdog,
++				 msecs_to_jiffies(ZX279133_PPU_USER_POLL_MS));
++	ret = ret ? ret : -EINVAL;
++release_fw:
++	if (fw)
++		release_firmware(fw);
++out:
++	mutex_unlock(&zx279133_ppu_user.lock);
++	return ret;
++}
++
++static int zx279133_ppu_user_unload(struct zx279133_eth *eth)
++{
++	u32 gate;
++	int ret = 0;
++
++	mutex_lock(&zx279133_ppu_user.lock);
++	if (!zx279133_ppu_user.active) {
++		zx279133_ppu_user_state_set(NULL);
++		goto out;
++	}
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	ret = zx279133_ppu_user_restore_locked(eth, zx279133_ppu_user.hook,
++					       zx279133_ppu_user.entry);
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	if (ret == -ESTALE) {
++		snprintf(zx279133_ppu_user.reason,
++			 sizeof(zx279133_ppu_user.reason), "restore failed (%d)", ret);
++		zx279133_ppu_user_state_set(zx279133_ppu_user.reason);
++		dev_warn(eth->dev, "PPU user unload failed: %d\n", ret);
++		mod_delayed_work(system_wq, &zx279133_ppu_user.watchdog,
++				 msecs_to_jiffies(ZX279133_PPU_USER_POLL_MS));
++	} else {
++		zx279133_ppu_user.active = false;
++		zx279133_ppu_user.hook = NULL;
++		zx279133_ppu_user.needs_restore = false;
++		if (ret) {
++			snprintf(zx279133_ppu_user.reason,
++				 sizeof(zx279133_ppu_user.reason), "%s",
++				 ret == -EBUSY ? "hook changed externally" :
++						 "region restore failed");
++			zx279133_ppu_user_state_set(zx279133_ppu_user.reason);
++			dev_warn(eth->dev, "PPU user unload: %s\n",
++				 zx279133_ppu_user.reason);
++		} else {
++			zx279133_ppu_user_state_set(NULL);
++			dev_info(eth->dev, "PPU user slot unloaded\n");
++		}
++	}
++out:
++	mutex_unlock(&zx279133_ppu_user.lock);
++	return ret;
++}
++
++static void zx279133_ppu_user_watchdog(struct work_struct *work)
++{
++	struct zx279133_ppu_user_slot *slot =
++		container_of(to_delayed_work(work),
++			     struct zx279133_ppu_user_slot, watchdog);
++	struct zx279133_eth *eth;
++	u32 gate, mask;
++	unsigned int me;
++	bool stopped = false;
++	int ret;
++
++	mutex_lock(&slot->lock);
++	if (!slot->active || slot->dead || !slot->eth)
++		goto out;
++	eth = slot->eth;
++	mutex_lock(&eth->np_ind_lock);
++	gate = zx279133_pps_agclk_get(eth, ZX279133_PPU_CORE_AGCLK);
++	mask = zx279133_ppu_user_stopped(eth);
++	for (me = 0; me < 8; me++)
++		if ((mask & BIT(me)) &&
++		    zx279133_ppu_user_in_region(zx279133_ppu_user_me_pc(eth, me)))
++			stopped = true;
++	if (stopped || slot->needs_restore) {
++		ret = zx279133_ppu_user_restore_locked(eth, slot->hook,
++						       slot->entry);
++		if (ret != -ESTALE) {
++			slot->active = false;
++			slot->hook = NULL;
++			slot->needs_restore = false;
++		}
++		snprintf(slot->reason, sizeof(slot->reason), "%s",
++			 ret == -EBUSY ? "hook changed externally" :
++			 ret ? "watchdog restore failed" : "stopped ME");
++		zx279133_ppu_user_state_set(slot->reason);
++		dev_warn(eth->dev, "PPU user slot failed: %s\n", slot->reason);
++	}
++	zx279133_pps_agclk_put(eth, gate);
++	mutex_unlock(&eth->np_ind_lock);
++	if (slot->active)
++		schedule_delayed_work(&slot->watchdog,
++				      msecs_to_jiffies(ZX279133_PPU_USER_POLL_MS));
++out:
++	mutex_unlock(&slot->lock);
++}
++
++static int zx279133_ppu_user_control_set(const char *val,
++					 const struct kernel_param *kp)
++{
++	int ret;
++
++	if (zx279133_ppu_user_disabled)
++		return -EPERM;
++	if (!sysfs_streq(val, "load") && !sysfs_streq(val, "unload"))
++		return -EINVAL;
++	ret = param_set_charp(val, kp);
++	if (ret)
++		return ret;
++	if (!zx279133_ppu_user.eth)
++		return 0;
++	if (sysfs_streq(val, "load"))
++		return zx279133_ppu_user_load(zx279133_ppu_user.eth, false);
++	return zx279133_ppu_user_unload(zx279133_ppu_user.eth);
++}
++
++static int zx279133_ppu_user_probe(struct zx279133_eth *eth)
++{
++	mutex_init(&zx279133_ppu_user.lock);
++	INIT_DELAYED_WORK(&zx279133_ppu_user.watchdog,
++			  zx279133_ppu_user_watchdog);
++	zx279133_ppu_user.eth = eth;
++	zx279133_ppu_user.dead = false;
++	if (zx279133_ppu_user_disabled) {
++		strscpy(zx279133_ppu_user_state, "disabled",
++			sizeof(zx279133_ppu_user_state));
++		return 0;
++	}
++	if (zx279133_ppu_user_control &&
++	    sysfs_streq(zx279133_ppu_user_control, "unload"))
++		return 0;
++	zx279133_ppu_user_load(eth, true);
++	return 0;
++}
++
++static void zx279133_ppu_user_remove(struct zx279133_eth *eth)
++{
++	if (!zx279133_ppu_user.eth)
++		return;
++	cancel_delayed_work_sync(&zx279133_ppu_user.watchdog);
++	zx279133_ppu_user_unload(eth);
++	mutex_lock(&zx279133_ppu_user.lock);
++	zx279133_ppu_user.eth = NULL;
++	zx279133_ppu_user.dead = true;
++	mutex_unlock(&zx279133_ppu_user.lock);
++}
++
+ #define ZX279133_FAST_IKEY_BASE_BLOCK	23186
+ #define ZX279133_FAST_STAT_BASE_BLOCK	0x9081
+ #define ZX279133_FAST_STAT_ENTRY_STRIDE	64
+@@ -9308,6 +9909,7 @@
+ 	(void)zx279133_np_l2br_runtime_sync(eth);
+ 	(void)zx279133_np_tun_runtime_sync(eth);
+ 
++	zx279133_ppu_user_probe(eth);
+ 	return 0;
+ 
+ err_route_off:
+@@ -9327,6 +9929,7 @@
+ 
+ void zx279133_np_restore(struct zx279133_eth *eth)
+ {
++	zx279133_ppu_user_remove(eth);
+ 	WRITE_ONCE(eth->active_global_wan_port, ZX279133_WAN_PORT_NONE);
+ 	eth->programmed_port_wan_mask = 0;
+ 	eth->brought_up_port_mask = 0;

@@ -1,0 +1,3714 @@
+{
+ "schema": 1,
+ "description": "Per-word register effects and rules observed by single-step tracing of the community microcode on a ZX279133 (SG350H). hw_usable entries are used by liveness.py.",
+ "words": {
+  "0x0000000000000000": {
+   "family": "nop",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=2424)",
+   "rules": [
+    "No register/packet effect; next PC is pc+1"
+   ]
+  },
+  "0x0010c0000000001f": {
+   "family": "movi_clear",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    3
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "32-bit top16=0x0011 clear writes r[dst-1]:r[dst]=0; other forms clear the decoded field",
+    "Clear the decoded destination field"
+   ]
+  },
+  "0x001140000001001f": {
+   "family": "movi_clear",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    4,
+    5
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "32-bit top16=0x0011 clear writes r[dst-1]:r[dst]=0; other forms clear the decoded field"
+   ]
+  },
+  "0x0011a0000000000f": {
+   "family": "movi_clear",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    6
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "32-bit top16=0x0011 clear writes r[dst-1]:r[dst]=0; other forms clear the decoded field",
+    "Clear the decoded destination field"
+   ]
+  },
+  "0x001420000000000f": {
+   "family": "movi_clear",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "32-bit top16=0x0011 clear writes r[dst-1]:r[dst]=0; other forms clear the decoded field",
+    "Clear the decoded destination field"
+   ]
+  },
+  "0x0018000021800002": {
+   "family": "raw_op00",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0018000120800004": {
+   "family": "zcam_lookup",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    36
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x00180001c0800004": {
+   "family": "raw_op00",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0018000340000003": {
+   "family": "raw_op00",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    32
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0018000560800004": {
+   "family": "raw_op00",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    36,
+    39
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0018061800400533": {
+   "family": "raw_op00",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    32
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0100c000a8000526": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    3
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x0100ee003e000525": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    3
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x010144001e000525": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    5
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x0102800000000520": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    10
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x0102800002002820": {
+   "family": "raw_op01",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0102860000000520": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    10
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x0102880002000520": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    10
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x010400000000852f": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x010400000c00852f": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field"
+   ]
+  },
+  "0x0104200002000522": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x0104200004000522": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x0104200006000522": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x010420000a000522": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x010420000c000522": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x010420000e000522": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x01046000a8000527": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    17
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x0107fa0008000522": {
+   "family": "movi",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    31
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "mode4=8 zero-extends imm16 into the destination; other modes replace the decoded field",
+    "Replace dst register field with imm16, preserving other bits"
+   ]
+  },
+  "0x0108012608053640": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    13
+   ],
+   "writes": [],
+   "evidence": "consistent (n=45)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x010801268204daa0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    22
+   ],
+   "writes": [],
+   "evidence": "consistent (n=45)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080128058b3120": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    12
+   ],
+   "writes": [],
+   "evidence": "consistent (n=45)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x010801288264b100": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    12
+   ],
+   "writes": [],
+   "evidence": "consistent (n=45)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x0108012e823ccbe0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    18
+   ],
+   "writes": [],
+   "evidence": "consistent (n=3)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x0108012f823ccbc0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    18
+   ],
+   "writes": [],
+   "evidence": "consistent (n=3)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x010801300d780520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x0108013290002840": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=18)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x0108013a813d2960": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=18)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x0108013b013d2880": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=18)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080140831baaa0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=18)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080147814acbe0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    18
+   ],
+   "writes": [],
+   "evidence": "consistent (n=24)",
+   "rules": [
+    "Branch yes when the decoded register bit is zero"
+   ]
+  },
+  "0x0108014b8304cbe0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    18
+   ],
+   "writes": [],
+   "evidence": "consistent (n=30)",
+   "rules": [
+    "Branch yes when the decoded register bit is zero"
+   ]
+  },
+  "0x0108030a030e5b00": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    22
+   ],
+   "writes": [],
+   "evidence": "consistent (n=30)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x0108030b8bb80520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x0108030e04468520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x010803b30c480520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x010803b584468520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080447845ba820": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=57)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x010804488462aac0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=57)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x010804548ce00520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080bb88bb92880": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=30)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080bb98c3c2aa0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=30)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080bba0bbaa8a0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=30)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080bbb0bcba860": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=30)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080bcb8be98520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080bed0c14a860": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=30)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080bed8c012880": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080bee0bf7a8a0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=10)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080bf80bfca8c0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=10)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c01030b8520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080c018c0b28a0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=20)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c0b8c1028c0": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c10030b8520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080c14830b8520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080c488c492880": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c498ccf2aa0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=27)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c4a0c4aa8a0": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c4d0c5da860": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c5d8c7b8520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080c708c6f28a0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=3)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c800ca7a860": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=27)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c808c942880": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c810c8aa8a0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=9)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c8b0c8fa8c0": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c8f83b30520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080c9403b30520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080c948c9e28a0": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c950c99a8c0": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080c9983b30520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080c9e03b30520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080c9e8ca328c0": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080ca303b30520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080ca783b30520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080ccf0c492860": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=3)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080ce08ce12880": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=54)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080ce18d2eaaa0": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=54)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080ce20ce2a8a0": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080ce70ceaa900": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=51)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080ce78ceaa920": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=51)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080ceb0ceea800": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=51)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080ceb8ceea820": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080cec0ceea840": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=9)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080cec8ceea860": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=6)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080ced0ceea880": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=6)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080cf00cf38520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080cf60d06a860": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=42)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080d068d248520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x01080d788db72840": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x01080db801300520": {
+   "family": "jmp",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Next PC is target_pc"
+   ]
+  },
+  "0x0108100081375f40": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    23
+   ],
+   "writes": [],
+   "evidence": "consistent (n=18)",
+   "rules": [
+    "Branch yes when the decoded register bit is zero"
+   ]
+  },
+  "0x0108172e0c4aa8c0": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x0108172e9730a860": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x010817340ce2a8c0": {
+   "family": "breg_branch",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x010817349736a860": {
+   "family": "breg_branch",
+   "hw_usable": false,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "consistent (n=12)",
+   "rules": [
+    "Branch yes when the decoded register bit is one"
+   ]
+  },
+  "0x0110000003a88520": {
+   "family": "call",
+   "hw_usable": true,
+   "reads": [
+    1
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Taken call writes r1[15:0]=pc+1 and jumps to target_pc"
+   ]
+  },
+  "0x0110000004ae2a40": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    1
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0110000004db31e0": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=45)",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x0110000004e731e0": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=45)",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x0110000004ea31e0": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=18)",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x0110000004f631e0": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=18)",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x01100000050531e0": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=57)",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x0110000005145880": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=57)",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x011000000563b1a0": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=57)",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x01100000061dd8a0": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=18)",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x01100000078c3280": {
+   "family": "call",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x0110000008663180": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=45)",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x01100000088d3180": {
+   "family": "call",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "consistent (n=12)",
+   "rules": [
+    "Call falls through in observed cases"
+   ]
+  },
+  "0x0140000000000523": {
+   "family": "raw_op01",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x020420840064c1ef": {
+   "family": "alu_imm",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x020640c8004001ef": {
+   "family": "alu_imm",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    25
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x028a008c0014c007": {
+   "family": "raw_op02",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    8
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x029012508003e020": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x0290125540044020": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x0290128c00144127": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    17
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x029012960003e027": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    18
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x02903050c006e001": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x0290310780054001": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    32
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x029032960002c027": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    18
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x02903a4000056021": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    8
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x02903b0780056001": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    32
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x0290448c000ea067": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    17
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x0290804800020402": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    9
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x02908103c002c041": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    32
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x0290810780068041": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    32
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x0290830780060041": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    32
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x0290c4800002a647": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    16
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x0290ce100000a647": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    2
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x0290da960005c401": {
+   "family": "cbr",
+   "hw_usable": true,
+   "reads": [
+    18
+   ],
+   "writes": [],
+   "evidence": "hw-verified",
+   "rules": [
+    "For top16=0x0290: compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !=",
+    "Compare the decoded field to (imm_hi<<5)|imm5; bit10 selects !="
+   ]
+  },
+  "0x02984470000ad745": {
+   "family": "cbr",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0298467000023605": {
+   "family": "cbr",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x02aa401d6a810157": {
+   "family": "raw_op02",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x040000100000069b": {
+   "family": "st_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x040000180000071b": {
+   "family": "st_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x040000200000039b": {
+   "family": "st_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x040000280000029b": {
+   "family": "st_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0400008000000799": {
+   "family": "st_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0400008c000007d9": {
+   "family": "st_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x040000c00000041b": {
+   "family": "st_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x040000f00000011b": {
+   "family": "st_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x040000f80000061b": {
+   "family": "st_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x040000f80000069b": {
+   "family": "st_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x050080500000053f": {
+   "family": "mov",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [
+    2
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Copy the full 32-bit source register to the destination"
+   ]
+  },
+  "0x050080f80000053f": {
+   "family": "mov",
+   "hw_usable": true,
+   "reads": [
+    31
+   ],
+   "writes": [
+    2
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Copy the full 32-bit source register to the destination"
+   ]
+  },
+  "0x0500c08c00000526": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    3,
+    17
+   ],
+   "writes": [
+    3
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "add field",
+    "or field",
+    "xor field"
+   ]
+  },
+  "0x0500c09c00005a0b": {
+   "family": "raw_op05",
+   "hw_usable": false,
+   "reads": [
+    3,
+    19
+   ],
+   "writes": [
+    3
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy the full 32-bit source register to the destination",
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "add reg",
+    "sub reg",
+    "sub reg reverse",
+    "and reg",
+    "or reg",
+    "xor reg",
+    "shl reg",
+    "shr reg",
+    "add field",
+    "sub field",
+    "and field",
+    "or field",
+    "xor field",
+    "shl field",
+    "shr field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shl imm width",
+    "shl imm subop5",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm imm8",
+    "shr imm width",
+    "shr imm subop5"
+   ]
+  },
+  "0x0500c09c0000852b": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    3,
+    19
+   ],
+   "writes": [
+    3
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy the full 32-bit source register to the destination",
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "and reg",
+    "and field",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "shl imm srcbit",
+    "shl imm width",
+    "shl imm subop5",
+    "shr imm srcbit",
+    "shr imm width"
+   ]
+  },
+  "0x0500c0c80000852b": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    25
+   ],
+   "writes": [
+    3
+   ],
+   "evidence": "consistent (n=15)",
+   "rules": [
+    "Copy the full 32-bit source register to the destination"
+   ]
+  },
+  "0x0500ce7000008525": {
+   "family": "copy",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    3
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0500d09200000527": {
+   "family": "mov_x",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    3
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0500e05080008524": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    3
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0501205000000520": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    4,
+    10
+   ],
+   "writes": [
+    4
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "add reg",
+    "sub reg",
+    "sub reg reverse",
+    "and reg",
+    "or reg",
+    "xor reg",
+    "shl reg",
+    "add field",
+    "sub field",
+    "and field",
+    "or field",
+    "xor field",
+    "shl field",
+    "shr field",
+    "bit clear dstbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "add imm subop5",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "sub imm subop5",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "or imm subop5",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "xor imm subop5",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shl imm width",
+    "shl imm subop5",
+    "shr imm srcbit",
+    "shr imm imm8",
+    "shr imm width",
+    "shr imm subop5"
+   ]
+  },
+  "0x050140a00000852d": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    5,
+    20
+   ],
+   "writes": [
+    5
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "add reg",
+    "or reg",
+    "xor reg",
+    "add field",
+    "or field",
+    "xor field"
+   ]
+  },
+  "0x050150a400000527": {
+   "family": "mov_x",
+   "hw_usable": false,
+   "reads": [
+    5,
+    20
+   ],
+   "writes": [
+    5
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "and reg",
+    "shl reg",
+    "add field",
+    "sub field",
+    "and field",
+    "or field",
+    "xor field",
+    "shl field",
+    "shr field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shl imm width",
+    "shl imm subop5",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm imm8",
+    "shr imm width",
+    "shr imm subop5"
+   ]
+  },
+  "0x050180a400000527": {
+   "family": "mov_x",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    6
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x050180a400008527": {
+   "family": "mov_x",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    6
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0502025080000520": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    8,
+    10
+   ],
+   "writes": [
+    8
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "or field"
+   ]
+  },
+  "0x050280100000053f": {
+   "family": "mov",
+   "hw_usable": true,
+   "reads": [
+    2
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Copy the full 32-bit source register to the destination"
+   ]
+  },
+  "0x0502802400000520": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    4,
+    10
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "add field",
+    "sub field",
+    "or field",
+    "xor field",
+    "bit set dstbit",
+    "add imm width",
+    "sub imm width",
+    "or imm width",
+    "xor imm width"
+   ]
+  },
+  "0x050280800000053f": {
+   "family": "mov",
+   "hw_usable": true,
+   "reads": [
+    16
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Copy the full 32-bit source register to the destination"
+   ]
+  },
+  "0x050280900000852f": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    10
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0502842600000520": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    4,
+    10
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "and field"
+   ]
+  },
+  "0x0502862580000521": {
+   "family": "reg_copy",
+   "hw_usable": true,
+   "reads": [
+    4
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field"
+   ]
+  },
+  "0x0502870740000520": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    10,
+    32
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "and reg",
+    "and field",
+    "bit clear dstbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm width",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm width",
+    "and imm imm8",
+    "and imm subop5",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm width",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm width",
+    "shr imm srcbit",
+    "shr imm width"
+   ]
+  },
+  "0x0502881000000522": {
+   "family": "reg_copy",
+   "hw_usable": true,
+   "reads": [
+    2
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field"
+   ]
+  },
+  "0x05028a23c0000522": {
+   "family": "reg_copy",
+   "hw_usable": true,
+   "reads": [
+    4
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field"
+   ]
+  },
+  "0x050296fc80000521": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    10,
+    31
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "and reg",
+    "and field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm dstbit",
+    "sub imm subop5",
+    "and imm srcbit",
+    "and imm imm8",
+    "and imm width",
+    "xor imm subop5",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm width",
+    "shr imm srcbit",
+    "shr imm dstbit"
+   ]
+  },
+  "0x0502a50440000520": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    10,
+    32
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "and field"
+   ]
+  },
+  "0x0502a76440000520": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    10,
+    44
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "and reg",
+    "and field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm width",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm width",
+    "and imm imm8",
+    "and imm subop5",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm width",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm width",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm width"
+   ]
+  },
+  "0x0503802e80000525": {
+   "family": "copy",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    14
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x05040010c000853c": {
+   "family": "raw_op05",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x050400110000853b": {
+   "family": "raw_op05",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0504001200008537": {
+   "family": "raw_op05",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x050400140000852f": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    2
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1"
+   ]
+  },
+  "0x050400280000052f": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    5,
+    16
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "add reg",
+    "sub reg",
+    "sub reg reverse",
+    "and reg",
+    "or reg",
+    "xor reg",
+    "shl reg",
+    "shr reg",
+    "add field",
+    "sub field",
+    "and field",
+    "or field",
+    "xor field",
+    "shl field",
+    "shr field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shl imm width",
+    "shl imm subop5",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm imm8",
+    "shr imm width",
+    "shr imm subop5"
+   ]
+  },
+  "0x050400500000053f": {
+   "family": "raw_op05",
+   "hw_usable": true,
+   "reads": [
+    10
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Copy the full 32-bit source register to the destination"
+   ]
+  },
+  "0x0504008000008527": {
+   "family": "mov_x",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x050400f80000053f": {
+   "family": "raw_op05",
+   "hw_usable": true,
+   "reads": [
+    31
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Copy the full 32-bit source register to the destination"
+   ]
+  },
+  "0x0504210680000523": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    16,
+    32
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "add field",
+    "or field",
+    "xor field"
+   ]
+  },
+  "0x0504602640000526": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    4,
+    17
+   ],
+   "writes": [
+    17
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "add field",
+    "or field",
+    "xor field"
+   ]
+  },
+  "0x050480f540000526": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    18,
+    30
+   ],
+   "writes": [
+    18
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "add field",
+    "or field",
+    "xor field"
+   ]
+  },
+  "0x0504902040002866": {
+   "family": "raw_op05",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    18
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0504902200000526": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    4,
+    18
+   ],
+   "writes": [
+    18
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "add field",
+    "or field",
+    "xor field"
+   ]
+  },
+  "0x0504902200002886": {
+   "family": "raw_op05",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    18
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0504a02600000522": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    4,
+    18
+   ],
+   "writes": [
+    18
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "and reg",
+    "shl reg",
+    "shr reg",
+    "add field",
+    "sub field",
+    "and field",
+    "or field",
+    "xor field",
+    "shl field",
+    "shr field",
+    "bit clear dstbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shl imm width",
+    "shl imm subop5",
+    "shr imm dstbit",
+    "shr imm imm8",
+    "shr imm width",
+    "shr imm subop5"
+   ]
+  },
+  "0x0504b0fb00000521": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    18,
+    31
+   ],
+   "writes": [
+    18
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "add field",
+    "or field",
+    "xor field"
+   ]
+  },
+  "0x050500f48000052d": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    20,
+    30
+   ],
+   "writes": [
+    20
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "add field",
+    "or field",
+    "xor field"
+   ]
+  },
+  "0x0505202a00000527": {
+   "family": "mov_x",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    20
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0505e10480000527": {
+   "family": "mov_x",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    23
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x050624a00000052d": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    20,
+    24
+   ],
+   "writes": [
+    24
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "add reg",
+    "or reg",
+    "xor reg",
+    "add field",
+    "or field",
+    "xor field",
+    "bit clear srcbit",
+    "shr imm dstbit"
+   ]
+  },
+  "0x050640bc00008527": {
+   "family": "mov_x",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    25
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x05078e8400000528": {
+   "family": "reg_copy",
+   "hw_usable": false,
+   "reads": [
+    16,
+    30
+   ],
+   "writes": [
+    30
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "add field",
+    "or field",
+    "xor field"
+   ]
+  },
+  "0x0507c0100000053f": {
+   "family": "raw_op05",
+   "hw_usable": false,
+   "reads": [
+    2
+   ],
+   "writes": [
+    31
+   ],
+   "evidence": "consistent (n=12)",
+   "rules": [
+    "Copy the full 32-bit source register to the destination"
+   ]
+  },
+  "0x0507c0800000053f": {
+   "family": "raw_op05",
+   "hw_usable": true,
+   "reads": [
+    16
+   ],
+   "writes": [
+    31
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Copy the full 32-bit source register to the destination"
+   ]
+  },
+  "0x0508000800000520": {
+   "family": "jr",
+   "hw_usable": false,
+   "reads": [
+    1
+   ],
+   "writes": [],
+   "evidence": "consistent (n=15)",
+   "rules": [
+    "Next PC is r1 & 0xffff"
+   ]
+  },
+  "0x0548001800000523": {
+   "family": "raw_op05",
+   "hw_usable": false,
+   "reads": [
+    0,
+    3
+   ],
+   "writes": [
+    0
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "add reg",
+    "sub reg",
+    "sub reg reverse",
+    "and reg",
+    "or reg",
+    "xor reg",
+    "shl reg",
+    "add field",
+    "sub field",
+    "and field",
+    "or field",
+    "xor field",
+    "shl field",
+    "shr field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shl imm width",
+    "shl imm subop5",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm imm8"
+   ]
+  },
+  "0x0548402800000527": {
+   "family": "mov_x",
+   "hw_usable": false,
+   "reads": [
+    1,
+    5
+   ],
+   "writes": [
+    1
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "add reg",
+    "sub reg",
+    "sub reg reverse",
+    "or reg",
+    "xor reg",
+    "add field",
+    "sub field",
+    "or field",
+    "xor field",
+    "shl field",
+    "shr field",
+    "bit set dstbit",
+    "bit set srcbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "or imm width",
+    "or imm subop5",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm imm8",
+    "shr imm width",
+    "shr imm subop5"
+   ]
+  },
+  "0x0550001800000521": {
+   "family": "key_copy",
+   "hw_usable": false,
+   "reads": [
+    0,
+    3
+   ],
+   "writes": [
+    0
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "add reg",
+    "sub reg",
+    "sub reg reverse",
+    "and reg",
+    "or reg",
+    "xor reg",
+    "shl reg",
+    "shr reg",
+    "add field",
+    "sub field",
+    "and field",
+    "or field",
+    "xor field",
+    "shl field",
+    "shr field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shl imm width",
+    "shl imm subop5",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm imm8"
+   ]
+  },
+  "0x0550d01800000522": {
+   "family": "key_copy",
+   "hw_usable": false,
+   "reads": [
+    3
+   ],
+   "writes": [
+    3
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy the full 32-bit source register to the destination",
+    "Copy/insert the decoded source field into the decoded destination field",
+    "Extract the decoded source field into destination bits 0..width-1",
+    "add reg",
+    "sub reg",
+    "sub reg reverse",
+    "and reg",
+    "or reg",
+    "xor reg",
+    "shl reg",
+    "shr reg",
+    "add field",
+    "sub field",
+    "and field",
+    "or field",
+    "xor field",
+    "shl field",
+    "shr field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "add imm subop5",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "sub imm subop5",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "or imm subop5",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "xor imm subop5",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shl imm width",
+    "shl imm subop5",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm imm8",
+    "shr imm width",
+    "shr imm subop5"
+   ]
+  },
+  "0x06018090148000e7": {
+   "family": "alu_reg",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    6
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0601a092148000e7": {
+   "family": "alu_reg",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    6
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x06208010100003ff": {
+   "family": "alu_reg",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    2
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x06295c500a000c00": {
+   "family": "alu_reg",
+   "hw_usable": false,
+   "reads": [
+    5,
+    10
+   ],
+   "writes": [
+    5
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "and reg",
+    "shl reg",
+    "shr reg",
+    "and field",
+    "shl field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "add imm subop5",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "sub imm subop5",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm width",
+    "and imm subop5",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "or imm subop5",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "xor imm subop5",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shl imm width",
+    "shl imm subop5",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm imm8",
+    "shr imm subop5"
+   ]
+  },
+  "0x062a8103e0780c00": {
+   "family": "alu_reg",
+   "hw_usable": false,
+   "reads": [
+    10,
+    32
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "add reg",
+    "sub reg",
+    "sub reg reverse",
+    "or reg",
+    "xor reg",
+    "shl reg",
+    "shr reg",
+    "add field",
+    "sub field",
+    "or field",
+    "xor field",
+    "shl field",
+    "shr field",
+    "bit set dstbit",
+    "bit clear srcbit",
+    "add imm dstbit",
+    "add imm imm8",
+    "add imm subop5",
+    "sub imm dstbit",
+    "sub imm imm8",
+    "sub imm subop5",
+    "and imm srcbit",
+    "and imm width",
+    "or imm srcbit",
+    "or imm dstbit",
+    "or imm imm8",
+    "or imm width",
+    "or imm subop5",
+    "xor imm dstbit",
+    "xor imm imm8",
+    "xor imm subop5",
+    "shl imm dstbit",
+    "shl imm imm8",
+    "shl imm subop5",
+    "shr imm dstbit",
+    "shr imm imm8",
+    "shr imm subop5"
+   ]
+  },
+  "0x068aaa2645002000": {
+   "family": "alu_reg",
+   "hw_usable": false,
+   "reads": [
+    4,
+    10
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "and reg",
+    "shl reg",
+    "shr reg",
+    "and field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm srcbit",
+    "add imm dstbit",
+    "add imm width",
+    "sub imm srcbit",
+    "sub imm dstbit",
+    "sub imm width",
+    "and imm imm8",
+    "and imm subop5",
+    "xor imm srcbit",
+    "xor imm dstbit",
+    "xor imm width",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm width",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm width"
+   ]
+  },
+  "0x068ab0262ca01000": {
+   "family": "alu_reg",
+   "hw_usable": false,
+   "reads": [
+    4,
+    10
+   ],
+   "writes": [
+    10
+   ],
+   "evidence": "ambiguous",
+   "rules": [
+    "Copy/insert the decoded source field into the decoded destination field",
+    "and reg",
+    "shl reg",
+    "shr reg",
+    "and field",
+    "bit clear dstbit",
+    "bit clear srcbit",
+    "add imm width",
+    "sub imm width",
+    "and imm srcbit",
+    "and imm dstbit",
+    "and imm imm8",
+    "and imm subop5",
+    "xor imm width",
+    "shl imm srcbit",
+    "shl imm dstbit",
+    "shl imm width",
+    "shr imm srcbit",
+    "shr imm dstbit",
+    "shr imm width"
+   ]
+  },
+  "0x0690227024b724a5": {
+   "family": "breg",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0700800018680523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    2
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0700800028100523": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    2
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-4 load: PKT byte=142+((addr16&0x7f)>>1), big-endian",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian"
+   ]
+  },
+  "0x0700800028120520": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    2
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-1 load: PKT byte=(addr16&0xff)>>1; replace low 8 bits",
+    "Width-8 load: PKT byte=(addr16&0xff)>>1 into r[dst-1]:r[dst]",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian",
+    "PKT byte offset = (addr16 & 0xff) >> 1; width=(subop12&0x1f)+1 big-endian bytes; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "ld pkt low8 word",
+    "ld pkt addr16 minus 0x2800 halfword"
+   ]
+  },
+  "0x0700800028180523": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    2
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-4 load: PKT byte=142+((addr16&0x7f)>>1), big-endian",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian"
+   ]
+  },
+  "0x0700c00018600523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    3
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0701000018380523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    4
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0701000018500523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    4
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0701000018600523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    4
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0701400018280523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    5
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0701400018500527": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    4,
+    5
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-1 load: PKT byte=(addr16&0xff)>>1; replace low 8 bits",
+    "Width-8 load: PKT byte=(addr16&0xff)>>1 into r[dst-1]:r[dst]",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian",
+    "PKT byte offset = (addr16 & 0xff) >> 1; width=(subop12&0x1f)+1 big-endian bytes; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "ld pkt low8 word"
+   ]
+  },
+  "0x0701400018800527": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    4,
+    5
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-1 load: PKT byte=(addr16&0xff)>>1; replace low 8 bits",
+    "Width-8 load: PKT byte=(addr16&0xff)>>1 into r[dst-1]:r[dst]",
+    "PKT byte offset = (addr16 & 0xff) >> 1; width=(subop12&0x1f)+1 big-endian bytes; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "ld pkt low8 word"
+   ]
+  },
+  "0x0702c00018b80523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    11
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0704000008000523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    16
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x07040000280c0520": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-1 load: PKT byte=(addr16&0xff)>>1; replace low 8 bits",
+    "Width-8 load: PKT byte=(addr16&0xff)>>1 into r[dst-1]:r[dst]",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian",
+    "PKT byte offset = (addr16 & 0xff) >> 1; width=(subop12&0x1f)+1 big-endian bytes; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "ld pkt addr16 minus 0x2800 halfword"
+   ]
+  },
+  "0x0704000028120520": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian"
+   ]
+  },
+  "0x0704000028180523": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-4 load: PKT byte=142+((addr16&0x7f)>>1), big-endian",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian",
+    "ld pkt low8 byte"
+   ]
+  },
+  "0x0704000028200523": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-4 load: PKT byte=142+((addr16&0x7f)>>1), big-endian",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian"
+   ]
+  },
+  "0x0704000028280523": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-4 load: PKT byte=142+((addr16&0x7f)>>1), big-endian",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian"
+   ]
+  },
+  "0x0704000028300523": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-4 load: PKT byte=142+((addr16&0x7f)>>1), big-endian",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian"
+   ]
+  },
+  "0x0704000028380523": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-4 load: PKT byte=142+((addr16&0x7f)>>1), big-endian",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian",
+    "ld pkt low8 double"
+   ]
+  },
+  "0x0704000028400523": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-4 load: PKT byte=142+((addr16&0x7f)>>1), big-endian",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian"
+   ]
+  },
+  "0x0704000028480523": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [
+    6
+   ],
+   "writes": [
+    16
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-4 load: PKT byte=142+((addr16&0x7f)>>1), big-endian",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian"
+   ]
+  },
+  "0x0704c00018680523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0706000018400523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    24
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0707800018100523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    30
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0707c00018400527": {
+   "family": "ld_pkt",
+   "hw_usable": true,
+   "reads": [],
+   "writes": [
+    30,
+    31
+   ],
+   "evidence": "hw-verified",
+   "rules": [
+    "Width 1/4: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); width 8: PKT byte=(addr16&0xff)>>1; big-endian; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "Width-1 load: PKT byte=(addr16&0xff)>>1; replace low 8 bits",
+    "Width-8 load: PKT byte=(addr16&0xff)>>1 into r[dst-1]:r[dst]",
+    "Width-1 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); replace low 8 bits",
+    "Width-4 load: PKT byte=((r6>>16)&0xff)+((addr16&0x7f)>>1); big-endian",
+    "PKT byte offset = (addr16 & 0xff) >> 1; width=(subop12&0x1f)+1 big-endian bytes; width 1 replaces low 8 bits and width 8 writes r[dst-1]:r[dst]",
+    "ld pkt low8 word"
+   ]
+  },
+  "0x0707c00018600523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    31
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0707c00018680523": {
+   "family": "ld_meta",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [
+    31
+   ],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x07500000280c2860": {
+   "family": "ld_key",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0750000028122880": {
+   "family": "ld_key",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0750100018782863": {
+   "family": "ld_key",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0750100028182887": {
+   "family": "ld_key",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x07502000080c0525": {
+   "family": "ld_key",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0750500018702863": {
+   "family": "ld_key",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  },
+  "0x0750900008000523": {
+   "family": "ld_key",
+   "hw_usable": false,
+   "reads": [],
+   "writes": [],
+   "evidence": "ambiguous",
+   "rules": []
+  }
+ },
+ "families": {
+  "alu_imm": {
+   "verified_rules": []
+  },
+  "alu_reg": {
+   "verified_rules": []
+  },
+  "breg": {
+   "verified_rules": []
+  },
+  "breg_branch": {
+   "verified_rules": []
+  },
+  "call": {
+   "verified_rules": []
+  },
+  "cbr": {
+   "verified_rules": [
+    "cbr_0290_decoded"
+   ]
+  },
+  "copy": {
+   "verified_rules": []
+  },
+  "jmp": {
+   "verified_rules": [
+    "jmp_target"
+   ]
+  },
+  "jr": {
+   "verified_rules": []
+  },
+  "key_copy": {
+   "verified_rules": []
+  },
+  "ld_key": {
+   "verified_rules": []
+  },
+  "ld_meta": {
+   "verified_rules": []
+  },
+  "ld_pkt": {
+   "verified_rules": [
+    "ld_pkt_decoded"
+   ]
+  },
+  "mov": {
+   "verified_rules": [
+    "mov_full"
+   ]
+  },
+  "mov_x": {
+   "verified_rules": []
+  },
+  "movi": {
+   "verified_rules": [
+    "movi_decoded"
+   ]
+  },
+  "movi_clear": {
+   "verified_rules": [
+    "movi_clear_decoded"
+   ]
+  },
+  "nop": {
+   "verified_rules": []
+  },
+  "raw_op00": {
+   "verified_rules": []
+  },
+  "raw_op01": {
+   "verified_rules": []
+  },
+  "raw_op02": {
+   "verified_rules": []
+  },
+  "raw_op05": {
+   "verified_rules": []
+  },
+  "reg_copy": {
+   "verified_rules": []
+  },
+  "st_meta": {
+   "verified_rules": []
+  },
+  "zcam_lookup": {
+   "verified_rules": []
+  }
+ }
+}

@@ -1,0 +1,18 @@
+; ppuc source: examples/ppuc/switch.c
+; hook routed_fastpath (PC 935)
+; register pool: r28, r29, r30, r31
+; WARNING: EMPIRICAL register pool r28, r29, r30, r31 for PC 935 (not statically proven). Basis: Static liveness stops at PC 936 'call 4378, cond=0x3180' (the callee contains words with unknown effects). On the routed hardware fast path that call was never taken in any traced packet; PC 937 commit_eop releases the ME and registers do not carry over to the next packet. Programs writing r28..r31 at this hook rewrote thousands of frames without side effects. Risk: If the PC 936 call is taken (condition not decoded), the callee may read these registers.
+.org 7616
+.extern_target 4286
+ld_pkt r28, PKT[0x2812], subop=0x520
+nop
+cbr r28[7:0] == 0x11 -> ppuc_case_2
+cbr r28[7:0] == 0x6 -> ppuc_case_3
+jmp ppuc_case_4
+ppuc_case_2:
+trap
+ppuc_case_3:
+ret_hook
+ppuc_case_4:
+jmp 4286
+ppuc_switch_end_1:

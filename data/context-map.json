@@ -1,0 +1,1489 @@
+{
+ "schema_version": 1,
+ "context_words": 129,
+ "register_count": 64,
+ "register_word_first": 64,
+ "register_word_last": 127,
+ "registers": {
+  "r0": {
+   "word": 64,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r1": {
+   "word": 65,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r2": {
+   "word": 66,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r3": {
+   "word": 67,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r4": {
+   "word": 68,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r5": {
+   "word": 69,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r6": {
+   "word": 70,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r7": {
+   "word": 71,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r8": {
+   "word": 72,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r9": {
+   "word": 73,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r10": {
+   "word": 74,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r11": {
+   "word": 75,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r12": {
+   "word": 76,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r13": {
+   "word": 77,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r14": {
+   "word": 78,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r15": {
+   "word": 79,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r16": {
+   "word": 80,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r17": {
+   "word": 81,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r18": {
+   "word": 82,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r19": {
+   "word": 83,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r20": {
+   "word": 84,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r21": {
+   "word": 85,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r22": {
+   "word": 86,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r23": {
+   "word": 87,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r24": {
+   "word": 88,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r25": {
+   "word": 89,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r26": {
+   "word": 90,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r27": {
+   "word": 91,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r28": {
+   "word": 92,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r29": {
+   "word": 93,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r30": {
+   "word": 94,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r31": {
+   "word": 95,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "direct_movi_marker",
+   "evidence": {
+    "low16_marker": {
+     "captures": 3,
+     "matches": 3
+    },
+    "high16_marker": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r32": {
+   "word": 96,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r33": {
+   "word": 97,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r34": {
+   "word": 98,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r35": {
+   "word": 99,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r36": {
+   "word": 100,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r37": {
+   "word": 101,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r38": {
+   "word": 102,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r39": {
+   "word": 103,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r40": {
+   "word": 104,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r41": {
+   "word": 105,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r42": {
+   "word": 106,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r43": {
+   "word": 107,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r44": {
+   "word": 108,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r45": {
+   "word": 109,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r46": {
+   "word": 110,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r47": {
+   "word": 111,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r48": {
+   "word": 112,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r49": {
+   "word": 113,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r50": {
+   "word": 114,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r51": {
+   "word": 115,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r52": {
+   "word": 116,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r53": {
+   "word": 117,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r54": {
+   "word": 118,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r55": {
+   "word": 119,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r56": {
+   "word": 120,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r57": {
+   "word": 121,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r58": {
+   "word": 122,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r59": {
+   "word": 123,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r60": {
+   "word": 124,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r61": {
+   "word": 125,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r62": {
+   "word": 126,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  },
+  "r63": {
+   "word": 127,
+   "bits": {
+    "low16": [
+     0,
+     15
+    ],
+    "high16": [
+     16,
+     31
+    ]
+   },
+   "method": "mov_r0_from_rN_equality",
+   "evidence": {
+    "mov_copy_whole_word": {
+     "captures": 3,
+     "matches": 3
+    }
+   }
+  }
+ },
+ "unmapped_words": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  128
+ ],
+ "notes": [
+  "Words 64..127 are the 64 visible 32-bit registers (r0..r63); bits 0..15 are low16 and bits 16..31 are high16.",
+  "Words 0..63 are packet memory (big-endian bytes; the first 128 bytes are metadata). Word 128 is a flags word.",
+  "Each register was mapped by writing marker values with movi (r0..r31) or copying with mov r0,rN (r32..r63) and matching the captured context."
+ ]
+}

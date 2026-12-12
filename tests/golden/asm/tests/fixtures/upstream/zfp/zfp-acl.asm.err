@@ -1,0 +1,1 @@
+error: PC 10811: RAW-guard hazard: .word 0x0500c09c00005a0b reads r3 written by the immediately preceding movi_clear at PC 10810; insert nop (F15: the following instruction must not read a register written by any register-writing family)

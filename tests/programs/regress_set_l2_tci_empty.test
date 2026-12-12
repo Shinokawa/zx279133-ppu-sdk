@@ -1,0 +1,2 @@
+.program tests/regress/set_l2_tci_empty.c
+.expect error=set_l2_tci() takes exactly one argument
